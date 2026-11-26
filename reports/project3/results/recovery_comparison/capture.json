@@ -1,0 +1,55 @@
+[
+  {
+    "law": "zemzev",
+    "seed": 0,
+    "settings": {
+      "landing_capture_start_s": 4.0,
+      "landing_capture_end_s": 1.0
+    },
+    "contact_s": 516.3499999996029,
+    "miss_m": 1.3364795094278787,
+    "vertical_position_error_m": 0.21885362435876202,
+    "lateral_m_s": 1.189299727040138,
+    "sink_m_s": 1.58526030586711,
+    "outcome": "landed",
+    "landing": "nominal",
+    "terminal_pass": false,
+    "overall_pass": false,
+    "rcs_kg": 491.78741465571,
+    "full_calls": 1348,
+    "max_ms": 0.22506993263959885,
+    "over_20ms": 0,
+    "source_counts": {
+      "zemzev": 1348
+    },
+    "statuses": {}
+  },
+  {
+    "law": "pdg",
+    "seed": 0,
+    "settings": {
+      "landing_capture_start_s": 4.0,
+      "landing_capture_end_s": 1.0
+    },
+    "contact_s": 516.199999999603,
+    "miss_m": 0.7187422217037609,
+    "vertical_position_error_m": 0.6138033041060608,
+    "lateral_m_s": 0.3980242885460581,
+    "sink_m_s": 3.295831687673112,
+    "outcome": "landed",
+    "landing": "nominal",
+    "terminal_pass": false,
+    "overall_pass": false,
+    "rcs_kg": 505.8306148441829,
+    "full_calls": 1341,
+    "max_ms": 4.404184408485889,
+    "over_20ms": 0,
+    "source_counts": {
+      "pdg_plan": 1299,
+      "terminal_capture": 42
+    },
+    "statuses": {
+      "valid": 130
+    }
+  }
+]

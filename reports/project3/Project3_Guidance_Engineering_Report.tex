@@ -1,0 +1,1307 @@
+% Compile from reports/project3 with Tectonic or run pdflatex twice.
+% Published figures and the comparison data are distributed under results/.
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array}
+\usepackage{url,xcolor,etoolbox}
+\definecolor{todoblue}{HTML}{164DA5}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{results/unlimited/}}
+\urlstyle{tt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\diff}{\,\mathrm{d}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\panel}[1]{\fbox{\strut\shortstack{#1}}}
+\newcommand{\reportchecklist}{}
+\newcommand{\todoitem}[2]{\par\noindent\textbf{#1.} #2}
+\newcommand{\todo}[2]{%
+  \gappto\reportchecklist{\def\todokey{#1}#2}%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\color{todoblue}
+  \hrule\smallskip\phantomsection\label{todo:#1}\textbf{\sffamily Optional follow-up}#2%
+  \par\smallskip\hrule\end{minipage}\par}
+\newcommand{\plotpanel}[3]{\begin{figure}[!htb]\centering
+ \includegraphics[width=0.92\linewidth,height=.34\textheight,keepaspectratio]{#1}
+ \caption{#2}\label{#3}\end{figure}}
+\DeclareMathOperator{\clip}{clip}
+\setcounter{tocdepth}{0}
+\setcounter{secnumdepth}{1}
+\raggedbottom
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{\noindent{\sffamily\small\bfseries
+ \@chapapp\space\thechapter\par}\vskip 5pt{\raggedright\LARGE\bfseries #1\par}
+ \vskip 8pt\hrule\vskip 14pt}
+\makeatother
+\title{Reusable Launch Vehicle Landing Guidance\\[.5em]
+ \large Engineering Reference and Simulation Operator's Manual}
+\newcommand{\reportteam}{Team A}
+\newcommand{\reportauthors}{Author 1 \qquad Author 2 \qquad Author 3 \qquad Author 4}
+\author{\reportteam\\\reportauthors}
+\date{26 November 2026}
+\hypersetup{pdftitle={Reusable Launch Vehicle Landing Guidance},
+ pdfsubject={Project 3 engineering reference and simulation operator's manual},
+ pdfauthor={\reportteam}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}\centering
+{\sffamily M2795.007800\\Guidance, Navigation, and Control System for Reusable Launch Vehicles\par}
+\vfill{\sffamily\large Project 3\par}\vspace{4mm}
+{\huge\bfseries Reusable Launch Vehicle\\Landing Guidance\par}\vspace{4mm}
+{\Large Engineering Reference and\\Simulation Operator's Manual\par}
+\vspace{12mm}\hrule\vspace{10mm}
+{\Large\bfseries \reportteam\par}\vspace{3mm}
+{\large \reportauthors\par}\vspace{10mm}
+{\large 26 November 2026\par}\vfill
+
+
+\end{titlepage}
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\chapter*{Executive summary}
+Project~3 asks whether a reusable first stage can reach a specified touchdown
+position and velocity using its onboard navigation estimate. ZEM/ZEV corrects
+predicted position and velocity errors on each control tick. Powered descent
+guidance (PDG) plans a sequence of thrust commands subject to engine limits.
+Both methods pass the nominal SAOCOM-1A flight.
+
+\paragraph{Completed.} Both guidance methods, the Project~2 navigation
+interface and the required plots and metrics are implemented. The 28
+point-mass runs cover the nominal, constrained and unreachable cases and
+initial position and velocity dispersion. With the upper thrust limit active,
+ZEM/ZEV misses the terminal speed by 2.226~m/s and PDG meets the endpoint
+conditions (Table~\ref{tab:benchmark}). Appendix~\ref{app:todos} maps the
+six baseline features and four verification categories to the evidence.
+
+\paragraph{Full-flight baseline.} Across 22 conditions with unlimited RCS
+nitrogen, ZEM/ZEV passed all checks in 11 of 22 flights and PDG in 12 of 22.
+Of the 21 failures, 19 vehicles settled but missed one or both first-contact
+speed limits. The other two tipped in the shortened-deadline case. The
+accepted horizontal speed is at most 1~m/s and the downward speed is
+1--2~m/s. Chapter~\ref{ch:results} identifies the cases and seeds.
+
+\paragraph{Latest experiment.} First-foot contact prediction is an optional
+vertical control mode. On four conditions at seed~0, comparing both laws
+gave eight flights per mode. Downward-speed passes rose from 2/8 to 6/8
+and terminal passes from 2/8 to 4/8. Both nominal flights still passed and
+both GNSS-bias flights newly passed. The sea-recovery flights still exceeded
+the horizontal-speed limit. In higher gravity the estimated foot clearance
+was about 1.14~m too high shortly before contact (Table~\ref{tab:verticaltrial}).
+These fractions describe the four tested conditions.
+
+\paragraph{Next work for Team A.} Reproduce one nominal flight using the
+repository README. For sea recovery, compare horizontal speed at five
+seconds, two seconds and first contact. For higher gravity, trace estimated
+and actual foot clearance backward from contact. Use the solver results in
+Table~\ref{tab:conicflight} to explain why faster planning alone did not
+recover the short flight. The team work plan in \code{simulator/PROJECT3_TODO.md}
+identifies the starting data and a first deliverable for each contributor.
+Before submission, confirm the four author names and prepare the required
+12--15 minute presentation and Q\&A.
+
+\tableofcontents
+\clearpage\pagenumbering{arabic}
+\chapter{Mission, architecture and acceptance criteria}\label{sec:architecture}
+During descent, landing guidance uses the estimated vehicle state and the
+acceleration available from the remaining propulsion system.
+It must remove lateral miss and meet the vertical contact-speed requirement
+while the attitude controller turns the thrust vector and the engine tracks
+throttle commands. The two laws in this report use the same navigation
+interface, contact target and actuator limits~\cite{project3}.
+
+The verification proceeds in three steps. A translational benchmark tests
+endpoint feasibility, thrust saturation and initial-state dispersion. Matched
+six-degree-of-freedom (6-DOF) flights then test command execution on two
+land returns and a downrange recovery. Finally, changes to deadline, navigation
+measurements and gravity test how much terminal accuracy depends on the
+time and state available for braking.
+
+\section{Simulation loop}
+
+The simulation distinguishes the physical plant from the flight software.
+The plant propagates the vehicle state and supplies the quantities used to
+simulate sensor measurements. The flight software estimates the state from
+these measurements and commands attitude, throttle, engine selection, and
+deployment. Nominal environment and vehicle models are available to the flight
+software. The plant can use different values, for example a higher dry mass or
+a lower thrust, to test model mismatch. The nominal navigation loop is shown
+in Figure~\ref{fig:loop}. Chapter~\ref{sec:nav} describes the onboard
+information channels that read the plant directly.
+
+\begin{figure}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccccc}
+\panel{Vehicle and\\environment} & $\longrightarrow$ &
+\panel{IMU, GNSS,\\and radar} & $\longrightarrow$ &
+\panel{Navigation\\filter} & $\longrightarrow$ &
+\panel{Flight manager\\and guidance} \\[0.4em]
+$\uparrow$ &&&&&& $\downarrow$ \\[0.4em]
+\panel{Forces and\\moments} & $\longleftarrow$ &
+\panel{Engines, fins,\\RCS, and contact} & $\longleftarrow$ &
+\panel{Attitude control\\and allocation} & $\longleftarrow$ &
+\panel{Attitude and\\throttle commands}
+\end{tabular}
+\caption{Closed-loop simulation. Contact forces are computed by the plant,
+and the flight manager also commands engine selection and deployment.}
+\label{fig:loop}
+\end{figure}
+
+The free-flight integrator and IMU run at 200~Hz. The strapdown solution is
+updated on each IMU step. Covariance propagation, control allocation, and
+flight-mode events run at 50~Hz. GNSS and radar measurements arrive at 10~Hz and
+20~Hz, respectively. The 5~Hz guidance schedule governs impact prediction and
+PDG replanning. Landing commands are evaluated at the control rate, with PDG
+plans applied between replans. Logged state samples default to 10~Hz. At
+contact the plant uses 0.5~ms integration substeps for the contact model.
+
+\clearpage
+\section{Mission and parameter files}
+
+A mission sets the ascent program, stage configuration, recovery sequence and
+landing site. Table~\ref{tab:missions} identifies the three profiles used for
+flight comparison. RTLS denotes return to launch site. ASDS denotes an
+autonomous spaceport drone ship. Both laws use the same profile and sensor
+seed within each pair.
+\begin{table}[!htb]\centering
+\caption{Recovery profiles used for the closed-loop guidance tests.
+Vehicle and site identifiers follow \code{data/missions.json}.}\label{tab:missions}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Profile & Launch and target & Role in the comparison\\\midrule
+SAOCOM-1A, Block 5 & SLC-4E to LZ-4 & RTLS reference for isolating deadline,
+navigation and plant-model perturbations.\\
+CRS-11, Block 3/4 & LC-39A to LZ-1 & Second RTLS profile with a different
+ascent and recovery schedule, vehicle configuration and landing-entry state.\\
+ASDS reference, Block 5 & SLC-40 to a downrange deck & Modeled sea recovery.
+The simulator sets the deck target from its impact prediction. Prescribed
+heave amplitude is zero in this test.\\\bottomrule
+\end{tabularx}\end{table}
+
+Physical parameters and sensor uncertainties are in
+\code{data/parameters.json}. Each record identifies its units, source, and
+confidence class. The aerodynamic tables and correlation inputs are in
+\code{data/aero_computed.json} and \code{data/aero_correlations.json}. Calibration
+and event data are archived under \code{data/telemetry/}. Project 3 targets,
+limits, and trial conditions are defined in \code{data/project3_problem.json}.
+The baseline models and their calibration sources are documented in the
+Project 2 report~\cite{project2}.
+
+For a 6-DOF campaign the runner applies the flight defaults, overrides for
+the selected case, and any operator-supplied JSON override in that order.
+The selected algorithm determines the landing law. The mission and seed are
+job inputs. The resolved settings are recorded in each \code{run_manifest.json}.
+
+\clearpage
+\section{Assessment at the landing site}
+
+First-contact position is measured at the footpad-plane center. Velocity is
+measured at the CG relative to the deck. The position tolerance is 5~m
+horizontally and 0.5~m vertically. The corresponding velocity tolerance is
+1~m/s and 0.5~m/s, with vertical velocity referenced to the target of
+$-1.5\unit{m/s}$. An overall pass also requires guidance calls within 20~ms,
+contact tilt within $5^\circ$, body rate within $5^\circ$/s, at least 1,000~kg
+of main propellant, and nominal settling.
+
+For a 3-DOF job, the evaluation instant is the prescribed terminal time.
+For a flight, first contact sets the endpoint for the four errors and the
+fuel integral. The subsequent contact simulation supplies the settling verdict.
+A successful optimizer status describes the planned trajectory. The flight
+score also includes the errors accumulated while executing its commands.
+Figure~\ref{fig:errors} applies the four contact tolerances to the
+SAOCOM-1A reference pair. Table~\ref{tab:contact} gives the underlying
+measurements and the additional checks on attitude, rates and propellant.
+
+\plotpanel{terminal_errors.png}{Absolute first-contact errors and acceptance limits. Horizontal components are combined as a planar norm. Table~\ref{tab:contact} gives numerical values.}{fig:errors}
+Appendix~\ref{app:todos} maps the course requirements to the evidence. The
+campaign tables in Chapter~\ref{ch:results} identify the case and sensor seed.
+
+\chapter{Landing guidance and command selection}\label{sec:guidance}
+
+The flight manager sequences ascent, main engine cutoff, stage separation
+and flip, boostback for RTLS, coast, entry burn, aerodynamic descent,
+landing burn, and touchdown. Main engine cutoff and RTLS boostback ignition
+use mission times. Entry ignition occurs when the estimated descending
+vehicle crosses the mission entry altitude. The entry duration comes from
+the prescribed velocity change and estimated mass, with the recorded burn
+duration used when a velocity change is unavailable. The impact predictor
+estimates the miss relative to the landing site. Boostback cutoff and
+landing ignition depend on the estimated flight state. The reference landing law combines vertical stopping
+acceleration with a lateral velocity limited by available stopping distance.
+It steers toward an upright attitude near contact.
+
+The two Project 3 laws share the translational model
+\begin{equation}
+  \dot{\vect r}=\vect v, \qquad \dot{\vect v}=\vect a+\vect u,
+  \label{eq:translation}
+\end{equation}
+where $\vect a$ is known non-thrust acceleration and $\vect u$ is commanded
+thrust acceleration in target ENU. In the point-mass tests $\vect a$ is constant
+gravity. For flight guidance the onboard calculation includes gravity,
+Coriolis and centrifugal terms, and modeled drag.
+
+\section{Analytical ZEM/ZEV}
+
+The landing deadline is set from a constant-deceleration transit estimate.
+For estimated distance $h$ above the target CG height, estimated sink speed
+$s$, and target sink speed $s_f$, the initial estimate is
+\begin{equation}
+ \tau_0 = \clip\!\left(
+   \frac{2\max(h,0)}{\max(s+s_f,\,1\unit{m/s})},
+   0.05\unit{s},120\unit{s}\right).
+\end{equation}
+The configured landing time scale multiplies $\tau_0$ to determine the
+deadline $t_f$. The analytical command uses the remaining time
+$\tau=\max(t_f-t,\tau_{\min})$.
+
+With no thrust, Equation~\eqref{eq:translation} predicts the endpoint
+$(\vect r+\tau\vect v+\tfrac12\tau^2\vect a,\,\vect v+\tau\vect a)$.
+The target minus this endpoint gives the zero-effort miss and zero-effort
+velocity.
+\begin{align}
+ \vect e_r &= \vect r_f-\left(\vect r+\tau\vect v+\tfrac12\tau^2\vect a\right), \\
+ \vect e_v &= \vect v_f-\left(\vect v+\tau\vect a\right).
+\end{align}
+For an unconstrained minimum of $\int_0^\tau\norm{\vect u(s)}^2\diff s$,
+the position and velocity moments must satisfy
+\begin{equation}
+ \int_0^\tau (\tau-s)\vect u(s)\diff s=\vect e_r,
+ \qquad
+ \int_0^\tau \vect u(s)\diff s=\vect e_v .
+\end{equation}
+The minimizing function lies in the span of the two moment kernels and is
+therefore affine in $s$. Substitution of $\vect u(s)=\vect b+s\vect c$ gives
+\begin{equation}
+ \begin{bmatrix}
+   \tau^2/2 & \tau^3/6 \\
+   \tau     & \tau^2/2
+ \end{bmatrix}
+ \begin{bmatrix}\vect b\\\vect c\end{bmatrix}
+ =\begin{bmatrix}\vect e_r\\\vect e_v\end{bmatrix},
+ \qquad
+ \vect u(0)=\frac{6\vect e_r}{\tau^2}-\frac{2\vect e_v}{\tau}.
+ \label{eq:zem}
+\end{equation}
+Each command evaluates Equation~\eqref{eq:zem} using the current navigation
+state, then limits its magnitude and tilt using the available engine thrust
+and the estimated mass. Saturation changes the realized endpoint moments.
+The landing trace records both zero-effort residuals, the raw acceleration,
+and whether the limiter acted.
+
+\section{Fixed-time powered descent guidance}
+
+PDG treats the horizon from $t$ to $t_f$ as fixed and uses $N=80$ uniform
+intervals of duration $\Delta=(t_f-t)/N$. For zero-order-hold thrust
+acceleration $\vect u_k$, the node update is
+\begin{align}
+  \vect r_{k+1} &= \vect r_k+\Delta\vect v_k+
+                              \tfrac12\Delta^2(\vect a+\vect u_k), \\
+  \vect v_{k+1} &= \vect v_k+\Delta(\vect a+\vect u_k).
+\end{align}
+The velocity moment has weights $\Delta$. The position moment has weights
+$\Delta[t_f-t-(k+\tfrac12)\Delta]$. Summing the node equations yields two
+linear vector equalities in the controls. The solver minimizes
+\begin{align}
+ \min_{\{\vect u_k\}}\quad & \Delta\sum_{k=0}^{N-1}\norm{\vect u_k}^2, \\
+ \text{subject to}\quad
+ & \vect r_N=\vect r_f, \quad \vect v_N=\vect v_f, \\
+ & T_{\min}\le m\norm{\vect u_k}\le T_{\max}, \\
+ & u_{k,U}\ge\norm{\vect u_k}\cos\theta_{\max},
+    \qquad k=0,\ldots,N-1 .
+\end{align}
+Mass $m$ and acceleration $\vect a$ are held constant within a plan. They are
+refreshed with each replan. The two terminal equalities have no slack. The
+objective is control effort, with units $\mathrm{m^2/s^3}$. Propellant
+consumption is evaluated separately in the plant.
+
+The solver first checks whether the required endpoint moments can lie in the
+convex hull of admissible accelerations. It then tries the equality-constrained
+minimum-effort solution. If the bounds exclude it, sequential least-squares
+programming (SLSQP) solves the constrained problem. A positive thrust floor
+can make the three-dimensional feasible set nonconvex. A feasible SLSQP
+candidate passes the numerical checks below. Global optimality under these
+nonconvex constraints remains unproved. An
+independent rollout checks the original bounds and endpoint residuals. The
+position, speed, thrust, and tilt tolerances are $1\unit{mm}$,
+$0.1\unit{mm/s}$, $1\unit{N}$, and $10^{-6}\unit{rad}$.
+Related constrained soft-landing formulations are discussed in
+Reference~\cite{acikmese}.
+
+\section{Command selection and terminal capture}
+
+An accepted PDG plan supplies the acceleration corresponding to the current
+time. A rejected attempt can leave a previously verified plan in use, provided
+it is still valid and no more than 0.6~s old. With no eligible plan the flight
+manager uses the analytical command. PDG normally has a 20~ms host-time
+budget per attempt. The simulator applies that limit to plan acceptance.
+
+A separate time estimate determines the blend into the common terminal
+controller. By default the blend starts when this estimate reaches 6~s and
+finishes at 2~s. During capture the controller progressively removes lateral
+steering, commands upright attitude, and applies the engine cutoff logic.
+The scheduled deadline and the actual contact time are recorded separately.
+This distinction is needed when interpreting terminal errors from a flight
+that executed a verified plan.
+
+\clearpage\section{Command selection on accepted and rejected replans}
+The nominal SAOCOM-1A PDG flight entered landing guidance at 436.46~s with a scheduled deadline of 465.431~s. The planner accepted 136 of 136 attempts. Figure~\ref{fig:replans} records the outcomes for the shortened deadline.
+
+\todo{replay}{%
+  \todoitem{Replay the first rejected replan}{Start from the same guidance-entry state and hold planner latency fixed. Compare commanded and delivered acceleration from the first rejection through capture to measure the effect of reusing the previous plan.}}
+
+\clearpage
+\section{From terminal residuals to acceleration commands}
+Figures~\ref{fig:zem} and~\ref{fig:acc} use the same SAOCOM-1A landing
+interval, with elapsed time measured from the first landing command.
+The residuals predict where the stage would arrive if thrust ceased at
+that instant. In the ZEM/ZEV run, Equation~\eqref{eq:zem} converts these
+residuals into a command. In the PDG run the simulator also logs them while
+the accepted plan supplies the acceleration. The applied command blends into
+terminal capture from 23.06 to 27.02~s (ZEM/ZEV) on this clock.
+\plotpanel{zem_zev.png}{Zero-effort position and velocity residuals on the elapsed landing clock. Each prediction uses the time remaining to the guidance deadline. The PDG-mode trace is the analytical fallback diagnostic.}{fig:zem}
+\plotpanel{acceleration.png}{Recorded thrust-acceleration command by component. The dotted PDG trace is the plan value before terminal command selection and blending.}{fig:acc}
+
+\chapter{Vehicle, propulsion and environment}\label{ch:vehicle}
+\section{Reference geometry and changing mass}
+The axial station origin is the nozzle exit plane. The RP-1 tank is
+below the LOX tank. Their liquid-column heights follow the remaining load
+and the mixture ratio. The upper stack participates in the mass and
+inertia calculation until separation. For component masses $m_i$ at
+stations $x_i$, the reference station is $x_{\rm CG}=\sum m_i x_i/\sum m_i$.
+The model applies the parallel-axis theorem to the component inertias and
+interpolates precomputed tables in first-stage propellant mass.
+\begin{table}[!htb]\centering
+\caption{Reference Block 5 vehicle and sensor inputs. Confidence labels follow the
+simulator parameter ledger. Stations are measured forward from the nozzle exit.}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
+Input & Value & Ledger classification\\\midrule
+Stack length / core diameter & 70.0 / 3.66 m & Known\\
+Booster interstage top / grid-fin station & 47.7 / 42.6 m & Estimated\\
+IMU station & 40.5 m & Assumed\\
+Full first-stage main propellant / dry reference & 411,000 / 25,600 kg & Estimated\\
+Oxidizer-to-fuel mass ratio & 2.36 & Estimated\\
+RCS supply / specific impulse & Unlimited / 65 s & Assumed\\\bottomrule
+\end{tabularx}\end{table}
+The CRS-11 profile models the earlier booster with 786~kN sea-level
+thrust per engine and a 6.9~t payload. The two Block~5 profiles use 845~kN
+per engine. Their payload inputs are 3.0~t for SAOCOM-1A and 15.6~t for
+the downrange reference. The last value is a scenario assumption. These
+mission settings affect the state handed to the recovery sequence.
+
+For the SAOCOM-1A stack with slosh enabled, the mass-model lookup gives 553,370~kg for the
+fully loaded stack and a CG station of 29.49~m. At the first landing
+command the detached booster has 18,084.71~kg of main propellant. Its
+model mass is 43,584.71~kg and its CG station is 16.72~m. The corresponding
+rigid-part roll and transverse inertias are 81,584 and 6,319,198~kg\,m$^2$ at landing entry.
+
+The same available engine force produces progressively more translational
+acceleration as propellant is consumed.
+
+\section{Main propulsion and attitude thrusters}
+
+For active engine thrust level $\ell$, vacuum thrust $T_{\rm vac}$, nozzle exit
+area $A_e$, and ambient pressure $p$, the nominal engine model gives
+\begin{equation}
+  T=\ell T_{\rm vac}-A_ep, \qquad
+  \dot m_{\rm out}=\frac{\ell T_{\rm vac}}{g_0 I_{\rm sp,vac}} .
+\end{equation}
+The cluster advances individual engine ignition, throttling, shutdown, and
+gimbal states. The simulated ascent uses nine engines, the recovery burns
+use the center engine and two opposed outer engines, and landing uses the
+center engine. The attitude allocator can also use cold-gas thrusters.
+The default \code{legacy20} model assigns 20 nozzles to independent roll,
+pitch and yaw banks near the top of the stage. This geometry is a simulation
+assumption. Nozzle moment arms and thrust limits determine the available torque. The finite-supply option also limits the final discharge.
+\clearpage
+\subsection*{Thrust response during the reference landing burn}
+Figure~\ref{fig:thrust} compares the thrust request with the force delivered
+by the center engine in the SAOCOM-1A pair. Figure~\ref{fig:margins} shows
+the remaining margin to each bound while the engine is on. The plotted upper and lower margins use the force available on each powered tick.
+\plotpanel{thrust_direction.png}{Commanded and delivered thrust, ENU components of the commanded direction, and tilt. Each method's engine-on thrust bounds are dotted. Direction is undefined at zero command.}{fig:thrust}
+\plotpanel{constraints.png}{Engine-on margins to the force, tilt and throttle limits. A margin reaches zero at its bound. Bound time uses a 1 N tolerance.}{fig:margins}
+\clearpage
+
+\section{Earth, atmosphere, and aerodynamic loads}
+
+The Earth model uses the WGS-84 ellipsoid, uniform rotation, and central
+gravity with the $J_2$ zonal harmonic. The atmosphere interpolates a
+50~m grid based on the U.S. Standard Atmosphere 1976. Above 86~km it uses
+an exponential continuation. The optional wind model combines an
+altitude-dependent mean with first-order Gauss--Markov gusts. The relative
+air speed includes atmospheric rotation and modeled wind, giving dynamic
+pressure $\bar q=\rho\norm{\vect v_{\rm air}}^2/2$.
+
+For a given vehicle configuration, the body coefficients are interpolated
+in Mach number and flow incidence. The model multiplies the coefficients by
+$\bar q$ and the reference area to obtain forces, then applies the corresponding
+moment arms. Grid-fin loads also depend on deflection. During powered
+engine-first descent the model accounts for drag reduction from the exhaust
+plume. The applicable coefficient tables are loaded by
+\code{f9sim/aerodynamics.py}.
+
+The wind-relative velocity is computed before evaluating Mach number
+and incidence. With atmosphere angular rate $\boldsymbol\Omega$,
+$\vect v_{\rm air}=\vect v_i-\boldsymbol\Omega\times\vect r_i-\vect w_i$,
+where $\vect w_i$ is wind expressed in inertial axes. The force model
+uses $S=\pi D^2/4$ as the core reference area. During descent the pressure
+and drag affect different parts of the guidance problem. Pressure changes
+the engine's available thrust, while estimated drag enters the planner's
+non-thrust acceleration. An error in either changes the braking margin.
+
+The mission calibration uses webcast speed and flight-path angle to infer
+throttle and uses cutoff altitude to fit the ascent pitch program.
+The engine-first drag calibration derives from descent telemetry.
+Agreement with a fitted channel measures fit quality. The unforced
+benchmark and independent physics tests in Chapter~\ref{ch:verify} provide
+separate checks~\cite{project2}.
+\todo{vehicle}{%
+  \todoitem{Draw the vehicle to scale}{Mark the nozzle datum, dry and landing CG stations, IMU, grid fins and footpads. Give dimensions and units.}
+  \todoitem{Trace an aerodynamic perturbation to contact}{Select a density or drag case. Compare its reconstructed loads and first-contact error with the reference flight at the same seed.}}
+
+\chapter{Dynamics, kinematics and numerical propagation}\label{sec:dynamics}
+
+\section{Reference frames and vehicle state}
+
+The simulation integrates position and velocity in an Earth-centered inertial
+(ECI) frame. Earth-centered, Earth-fixed (ECEF) coordinates coincide with ECI at
+launch epoch and rotate about the positive third axis. The positive first
+body axis points toward the nose. The scalar-first unit quaternion $q$
+rotates body components into ECI, and the body rate $\vect{\omega}$ is
+relative to ECI, expressed in body axes.
+
+Landing guidance operates in east, north, up (ENU) axes fixed at the target.
+For the ECI position and velocity $(\vect r_i,\vect v_i)$, let $R_{ei}$ be
+the inertial-to-ECEF rotation, $R_{Le}$ the ECEF-to-ENU rotation, and
+$\vect\Omega$ Earth's angular rate. Given the ECEF site $\vect r_{e,0}$ and
+vertical deck displacement $h_d$, the local center-of-mass (CG) state is
+\begin{align}
+  \vect r_e &= R_{ei}\vect r_i, &
+  \vect v_e &= R_{ei}\vect v_i - \vect\Omega\times\vect r_e, \\
+  \vect r_L &= R_{Le}(\vect r_e-\vect r_{e,0})-h_d\vect e_U, &
+  \vect v_L &= R_{Le}\vect v_e-\dot h_d\vect e_U,
+\end{align}
+where $\vect e_U$ points upward. The target CG height includes the distance
+from the CG to the footpad plane. First-contact position is scored at the
+center of that plane, and velocity is scored at the CG. The target
+deck-relative CG velocity is $(0,0,-1.5)\unit{m/s}$.
+
+The plant state has 27 entries. Table~\ref{tab:state} uses the zero-based indices
+in \code{f9sim/dynamics.py}. The engine, fin, and contact models maintain
+additional internal states.
+
+\begin{table}[htbp]
+\centering
+\caption{Integrated vehicle state.}
+\label{tab:state}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Index & Quantity & Units and frame \\
+\midrule
+0--2   & Position & m, ECI \\
+3--5   & Velocity & m/s, ECI \\
+6--9   & Attitude & Unit quaternion, scalar first, body to ECI \\
+10--12 & Body rate & rad/s, body axes relative to ECI \\
+13     & First-stage propellant & kg \\
+14--17 & Liquid oxygen slosh & Two lateral displacements and rates, m and m/s \\
+18--21 & RP-1 slosh & Two lateral displacements and rates, m and m/s \\
+22--25 & First bending mode & Two lateral modal coordinates and rates, unit modal mass \\
+26     & RCS nitrogen & kg, cumulative use or finite stock remaining \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Team 1's Project~2 implementation (\code{tp2/f9sim/sim.py}) enables RCS after
+separation and accumulates nitrogen use without a tank limit. Project~3 now uses
+the same supply assumption by default. State 26 integrates cumulative nozzle
+mass flow from zero. The RCS contribution to vehicle mass, CG and inertia
+stays fixed. Nozzle thrust limits still apply. With \code{--rcs-gas KG}, state
+26 instead tracks remaining stock, mass properties follow consumption, and
+RCS thrust stops at depletion. All flight results reported in this edition use unlimited nitrogen.
+
+\section{Equations of motion}
+
+Let $C(q)$ denote the body-to-ECI rotation, $m$ the total mass, and
+$\vect F_b$ the external nongravitational force in body axes. The translation
+of the entire system and the quaternion kinematics satisfy
+\begin{align}
+  \dot{\vect r}_i &= \vect v_i, &
+  \dot{\vect v}_i &= m^{-1}C(q)\vect F_b+\vect g_{J_2}(\vect r_i), \\
+  \dot q &= \tfrac12 q\otimes(0,\vect\omega).
+\end{align}
+The operator $\otimes$ is the quaternion product. Internal slosh forces
+enter the rigid-body moments and cancel in the total force balance.
+The rotational model has the form
+\begin{equation}
+  I\dot{\vect\omega}=
+  \vect M_b+\vect M_s-\vect\omega\times(I\vect\omega)
+  -\dot I\vect\omega-\dot m_{\mathrm{out}}\ell_e^2\vect\omega_\perp .
+  \label{eq:rotation}
+\end{equation}
+Here $I$ is the rigid-part inertia about the system reference CG, $\vect M_b$ is the
+external moment, and $\vect M_s$ is the slosh moment. The jet damping term
+uses positive main propellant flow $\dot m_{\mathrm{out}}$, the nozzle
+distance $\ell_e$ from the CG, and transverse angular rate
+$\vect\omega_\perp$. The mass model updates the CG and inertia as the vehicle
+separates and consumes main propellant. Only the finite-tank option changes mass properties with RCS gas use. When slosh is enabled, $I$
+excludes the modeled slosh masses. The time integrator is fourth-order
+Runge--Kutta and normalizes $q$.
+
+\section{Flexible modes and contact response}
+
+In each tank, lateral slosh is represented by a damped mass on a spring.
+For one displacement $s$, the model has the form
+\begin{equation}
+ \ddot s+2\zeta_s\omega_s\dot s+\omega_s^2s=-a_{\rm wall}.
+\end{equation}
+The spring stiffness is scheduled by axial specific force, $\zeta_s$ is the
+damping ratio, and $a_{\rm wall}$ represents the lateral acceleration at the tank wall. The mode is
+held at rest below the modeled coast threshold. A free-free Euler--Bernoulli
+beam provides the first bending mode in each lateral plane. Modal
+properties are tabulated over propellant load. For modal coordinate $\eta$,
+the normalized equation is
+\begin{equation}
+ \ddot\eta+2\zeta_b\omega_b\dot\eta+\omega_b^2\eta=Q_b ,
+\end{equation}
+where $Q_b$ includes projected lateral engine and fin loads. Local bending
+slope changes the effective gimbal direction and the IMU motion.
+
+Four footpads develop normal penalty forces and tangential friction.
+The struts can shorten at a specified crush force until the available stroke
+is used. First contact triggers main-engine cutoff and rigid-body impact
+integration. Contact position and velocity are saved at the event. The
+subsequent motion determines whether the stage settles, tips, or remains
+unsettled.
+
+\todo{touchdown}{%
+  \todoitem{Check touchdown sensitivity to the integration step}{Plot contact time, strut stroke and post-contact attitude. Halve the contact substep and report the change in first-contact state over the same comparison interval, with units.}}
+
+\clearpage
+\section{Landing trajectory in the target frame}
+Figure~\ref{fig:traj} shows the propagated CG trajectory relative to the
+landing site for the SAOCOM-1A reference pair. Figure~\ref{fig:states}
+resolves its east, north and up components against time. The target CG
+height is above deck level at first footpad contact. The two paths nearly
+coincide at this scale. Their first contacts occur 29.47~s (ZEM/ZEV) and
+29.48~s (PDG) after the first landing command. Table~\ref{tab:contact}
+gives the individual footpad-position and CG-velocity errors.
+\plotpanel{trajectory.png}{Nominal CG trajectory in deck-relative ENU.
+The deck target is marked at ground level. The CG remains above this point at first contact.}{fig:traj}
+\plotpanel{position_velocity.png}{Position and velocity by ENU component.
+Dotted lines mark the target components, including the CG height corresponding to the footpad plane.}{fig:states}
+
+\chapter{Sensors, navigation and control}\label{sec:nav}
+
+\section{Sensors and state estimation}
+
+The IMU supplies angular increments and specific-force increments at its
+mounting point. Rigid-body motion, lever arm, and bending determine the
+kinematic input to the sensor. Bias, scale factor, misalignment, and noise
+perturb the measurements. GNSS supplies position and velocity, and the radar
+altimeter supplies range to the landing surface when enabled and valid.
+Navigation tests can alter sensor noise, inject a bias, or remove GNSS updates
+for a specified interval.
+
+The strapdown algorithm corrects the increments for estimated bias and
+diagonal scale error. Given corrected increments $\Delta\vect\theta$ and
+$\Delta\vect v_b$, it advances the inertial state as follows.
+\begin{align}
+  q^+ &= q\otimes\exp_q(\Delta\vect\theta), \\
+  \vect v_i^+ &= \vect v_i+C(q_{\rm mid})\Delta\vect v_b
+                    +\vect g(\vect r_{\rm mid})\Delta t, \\
+  \vect r_i^+ &= \vect r_i+\tfrac12(\vect v_i+\vect v_i^+)\Delta t.
+\end{align}
+The error-state Kalman filter propagates covariance using the linearized
+inertial error model. Measurement residuals correct the nominal solution.
+For measurement Jacobian $H$, prior covariance $P^-$, and observation
+covariance $R$, the ordinary gain is
+$K=P^-H^{\mathsf T}(HP^-H^{\mathsf T}+R)^{-1}$.
+The implemented Schmidt update estimates 26 error components and carries
+12 IMU misalignment components in the covariance with zero correction gain.
+Pad alignment uses a surveyed position and zero-velocity updates.
+
+The filter estimates the position and velocity at the IMU. The flight software
+uses its mass model and lever arm to obtain the corresponding CG estimates.
+The main propellant gauge uses actual simulated propellant with a multiplicative
+knowledge error. The modeled RCS mass contribution and prescribed deck motion are supplied
+directly. These idealizations affect the assessment of onboard information
+integrity. The diagnostic \code{--perfect-nav} option supplies actual simulated
+position, velocity, attitude and angular rate. All 44 campaign flight input
+audits identify \code{Project2_filter} as the position and velocity source.
+
+\todo{navigation}{%
+  \todoitem{Plot navigation error through capture}{For the GNSS perturbation, plot estimated minus true altitude and vertical velocity on a common clock. Mark the end of the injected step and entry into capture.}}
+
+\section{Attitude control and allocation}
+
+The attitude loop forms a body-axis error vector $\vect e$ from the
+commanded and estimated quaternions. It bounds $-\vect e/\tau_{\rm att}$ by
+the slew rate and the rate from which the available moment can brake within
+the current attitude error. Let $\omega_{c,j}$ denote the resulting demand on
+axis $j$. The inner loop computes moment using the principal inertia $I_j$,
+estimated body rate $\omega_j$, and aerodynamic feedforward moment
+$\widehat M_{{\rm aero},j}$.
+\begin{equation}
+ M_{c,j}=\frac{I_j(\omega_{c,j}-\omega_j)}{\tau_{\rm rate}}
+           -\widehat M_{{\rm aero},j}.
+\end{equation}
+The allocator assigns moment to thrust vector control (TVC), then to grid
+fins, and finally to RCS. The bending filter attenuates feedback near the first
+mode. This controller and allocation path are common to the landing guidance
+options.
+
+\clearpage
+\section{Flight-software interface and replay}
+\begin{table}[!htb]\centering
+\caption{Signals at the landing-guidance boundary. Each landing control tick
+has access to the latest state estimate.}
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}X@{}}\toprule
+Signal & Definition and use\\\midrule
+Estimated CG state & Target ENU position (m) and velocity (m/s). The filter's IMU-point solution is translated to the CG, then referred to the rotating site and moving deck.\\
+Mass and limits & Onboard mass estimate (kg), allowable thrust range (N), maximum tilt (rad) and command interval (s). These quantities set the admissible acceleration.\\
+Target and deadline & ENU target position and velocity, current simulation time and terminal epoch (s). Capture uses a separate estimate of remaining descent time.\\
+Guidance output & ENU thrust acceleration (m/s$^2$), status, timestamp and validity limit. PDG also supplies the plan and solver diagnostics. The flight manager selects a source and builds engine, throttle and attitude commands.\\
+Evaluation signals & Truth state, actual thrust and first contact are recorded for scoring. The operator can compare estimated and actual motion at the same simulation epoch.\\\bottomrule
+\end{tabularx}\end{table}
+
+To inspect a landing command, pause the replay and match the mission time
+on the playback bar to the guidance log. The flight-state panel gives speed,
+altitude and thrust. The engine display shows the active engine and throttle.
+Figure~\ref{fig:viewer} shows both displays during a landing burn.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\linewidth]{results/unlimited/viewer_example.png}
+\caption{SAOCOM-1A ZEM/ZEV, seed 0, at mission time 449.6~s in the unlimited-supply campaign. The screenshot uses the saved 6-DOF flight record.}
+\label{fig:viewer}\end{figure}
+\chapter{Model verification and translational benchmark}\label{ch:verify}
+\section{Verification against reference solutions}
+The current source passed 113 regression tests, including all 29 checks in \code{test_physics.py}.
+Table~\ref{tab:verification} gives selected residuals and their test limits.
+Telemetry calibration is described in Chapter~\ref{ch:vehicle}.
+
+\begin{table}[htb]\centering
+\caption{Verification checks from \code{tests/test_physics.py}. Relative errors
+are dimensionless.}\label{tab:verification}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Comparison and observable & Measured error & Tolerance\\\midrule
+Equator/pole reference gravitation, max.\ absolute (m/s$^2$)
+ & $1.33\,10^{-4}$ & $2\,10^{-3}$\\
+US76 density at four heights up to 50 km, max.\ relative
+ & $2.57\,10^{-5}$ & $2\,10^{-3}$\\
+Gravity-only orbit, relative energy drift over 600 s
+ & $7.99\,10^{-15}$ & $5\,10^{-10}$\\
+RK4 coast convergence, absolute departure from order 4
+ & 0.186 & 0.30\\
+Strapdown closure on a flexible 60 s ascent (m)
+ & $3.27\,10^{-4}$ & 0.05\\
+Leg crush work versus kinetic energy, relative
+ & 0.0242 & 0.05\\\bottomrule
+\end{tabularx}\end{table}
+\section{Three-degree-of-freedom benchmark}
+
+The nominal case starts at $(100,-60,1000)\unit{m}$ with velocity
+$(-1,2,-50)\unit{m/s}$ in target ENU. The mass is 35,000~kg, gravity
+is $-9.80665\unit{m/s^2}$ along the up axis, the maximum thrust acceleration
+is $30\unit{m/s^2}$, and the tilt limit is $25^\circ$. The nominal horizon is
+38.835~s. Table~\ref{tab:benchmark} summarizes the three baseline cases.
+
+\begin{table}[htbp]
+\centering
+\caption{Assessment of the 3-DOF baseline cases.}
+\label{tab:benchmark}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Case & ZEM/ZEV & PDG \\
+\midrule
+Nominal & Passed. Effort $4748.139\unit{m^2/s^3}$. &
+Passed. Effort $4748.139\unit{m^2/s^3}$. \\
+Active upper bound & Failed. Position and speed errors were 1.030~m and
+2.226~m/s. & Passed at the upper bound. Position and speed errors were
+$1.58\times10^{-13}$~m and $7.99\times10^{-15}$~m/s. \\
+Unreachable & Failed. Position error was 964.800~m. &
+The endpoint check rejected the 1~s horizon. No trajectory was returned, so endpoint errors and effort are unavailable. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The initial-state suite varies horizontal position by $(\pm50,\mp30)$~m,
+height by $\pm100$~m, horizontal velocity by $(\pm5,\mp3)$~m/s and vertical
+velocity by $\pm5$~m/s. It includes separate and combined perturbations.
+The 28 point-mass rows in \code{results/unlimited/point_mass.csv} include six baseline jobs and
+11 matched initial-state pairs (one nominal and ten perturbed). Both laws passed all 11 pairs. In the
+active-bound case the analytical law spent 1.375~s at the upper limit and
+PDG spent 1.875~s there. PDG redistributed effort across the horizon to
+satisfy both endpoint moments. The nominal analytical benchmark timed 778 calls (median 0.022~ms). The PDG call took 4.499~ms.
+\todo{benchmark}{%
+  \todoitem{Illustrate the active thrust bound}{A thrust-history plot for this case would show when each law reached the limit. Table~\ref{tab:benchmark} gives the endpoint errors and the text gives time at the bound.}}
+
+\chapter{Flight comparison and computational performance}\label{ch:results}
+\section{Comparison across recovery profiles}
+Each row in Tables~\ref{tab:profiles} and~\ref{tab:stress} represents one
+simulated flight at seed~0. Horizontal errors are planar norms. Vertical
+errors are absolute deviations from the specified position or velocity.
+The four limits, in column order, are 5~m, 0.5~m, 1~m/s and 0.5~m/s.
+Fuel is main propellant consumed between landing-guidance entry and first
+contact. The last column describes the post-contact physical state.
+
+\begin{table}[!htb]\centering\small
+\caption{Contact errors and landing propellant for the three recovery profiles at their prescribed deadlines.}\label{tab:profiles}
+\begin{tabular}{@{}llrrrrrl@{}}\toprule
+& & \multicolumn{2}{c}{Position (m)} & \multicolumn{2}{c}{Velocity (m/s)} & Fuel & Contact\\
+Case & Law & Horiz. & Vert. & Horiz. & Vert. & (kg) & outcome\\\midrule
+SAOCOM-1A & ZEM/ZEV & 1.068 & 0.002 & 0.464 & 0.153 & 7,757 & Landed\\
+ & PDG & 1.169 & 0.005 & 0.447 & 0.084 & 7,757 & Landed\\
+CRS-11 & ZEM/ZEV & 1.731 & 0.001 & 1.181 & 0.076 & 8,060 & Landed\\
+ & PDG & 2.018 & 0.006 & 1.045 & 0.149 & 8,060 & Landed\\
+ASDS reference & ZEM/ZEV & 4.761 & 0.104 & 2.703 & 0.699 & 6,557 & Landed\\
+ & PDG & 4.785 & 0.030 & 2.250 & 1.178 & 6,594 & Landed\\
+\bottomrule\end{tabular}\end{table}
+
+SAOCOM-1A passed with both laws. CRS-11 settled in both flights, with horizontal contact speeds of 1.181 and 1.045~m/s against the 1~m/s limit. On ASDS, horizontal position errors stayed within 5~m and both stages settled. Their horizontal contact speeds exceeded 1~m/s and their descent speeds fell below the 1--2~m/s acceptance band. Figure~\ref{fig:profiles}
+shows descent speed over the final eight seconds. The deck is a horizontal
+plane. Horizontal position error measures distance to its designated landing point.
+The ASDS pair consumed 447.4~kg (ZEM/ZEV) and 469.9~kg (PDG) of modeled nitrogen over their full missions.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.96\linewidth]{results/unlimited/recovery_profiles.pdf}
+\caption{Deck-relative CG descent speed over the last eight seconds of each
+simulated recovery. Each trace ends at its own first contact. The dotted line marks the 1.5~m/s
+contact target.}\label{fig:profiles}\end{figure}
+
+\section{Deadline, navigation and gravity sensitivity}
+These three pairs use the SAOCOM-1A mission and sensor seed of the
+reference pair. The deadline test scales the guidance flight-time estimate
+by 0.90. The GNSS test triples the configured measurement noise scale and
+adds an east--north--up position step of $(10,-6,2)$~m from 440~s until
+470~s. The gravity test increases the plant's Earth gravitational parameter
+by 1\% for the flight. Each row therefore includes the state at which that
+vehicle actually entered landing guidance.
+
+\begin{table}[!htb]\centering\small
+\caption{Contact errors and landing propellant under three prescribed perturbations. The reference is the SAOCOM-1A pair in Table~\ref{tab:profiles}.}\label{tab:stress}
+\begin{tabular}{@{}llrrrrrl@{}}\toprule
+& & \multicolumn{2}{c}{Position (m)} & \multicolumn{2}{c}{Velocity (m/s)} & Fuel & Contact\\
+Case & Law & Horiz. & Vert. & Horiz. & Vert. & (kg) & outcome\\\midrule
+Short deadline & ZEM/ZEV & 8.914 & 0.258 & 2.816 & 18.726 & 6,868 & Tipped\\
+ & PDG & 9.028 & 0.265 & 2.821 & 18.675 & 6,869 & Tipped\\
+GNSS error & ZEM/ZEV & 4.365 & 0.004 & 0.623 & 1.118 & 7,726 & Landed\\
+ & PDG & 4.366 & 0.004 & 0.569 & 1.123 & 7,725 & Landed\\
+Higher gravity & ZEM/ZEV & 2.865 & 0.008 & 0.562 & 3.661 & 7,686 & Landed\\
+ & PDG & 2.800 & 0.048 & 0.278 & 3.796 & 7,682 & Landed\\
+\bottomrule\end{tabular}\end{table}
+
+The short-deadline pair contacted at 20.23 and 20.17~m/s downward. Across all 44 flights, modeled nitrogen consumption ranged from 447.4~kg (ASDS ZEM/ZEV) to 2,138.4~kg (higher-gravity PDG). These totals quantify demand under unlimited supply. The tables below include every configured case and its seed. The accompanying CSV lists each failed check and the four measured contact errors.
+
+\begin{table}[!htb]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Sensitivity suite. Nitrogen use is cumulative over the mission (kg). Contact scores four terminal errors. Overall adds timing, tilt, body rate, main propellant and settling.}
+\begin{tabular}{@{}lr rlll rlll@{}}\toprule
+& & \multicolumn{4}{c}{ZEM/ZEV} & \multicolumn{4}{c}{PDG}\\
+Case & Seed & Gas & Outcome & Contact & Overall & Gas & Outcome & Contact & Overall\\\midrule
+nominal & 0 & 482.2 & Landed & Pass & Pass & 482.7 & Landed & Pass & Pass\\
+deadline\_short & 0 & 529.7 & Tipped & Fail & Fail & 530.3 & Tipped & Fail & Fail\\
+deadline\_long & 0 & 479.4 & Landed & Fail & Fail & 485.7 & Landed & Fail & Fail\\
+floor\_5s & 0 & 487.3 & Landed & Fail & Fail & 482.7 & Landed & Pass & Pass\\
+capture\_late & 0 & 522.5 & Landed & Pass & Pass & 503.2 & Landed & Pass & Pass\\
+navigation\_step & 0 & 499.5 & Landed & Fail & Fail & 498.3 & Landed & Fail & Fail\\
+actuator\_delay & 0 & 1008.7 & Landed & Pass & Pass & 1018.9 & Landed & Pass & Pass\\
+crs11 & 0 & 767.6 & Landed & Fail & Fail & 758.2 & Landed & Fail & Fail\\
+asds\_ref & 0 & 447.4 & Landed & Fail & Fail & 469.9 & Landed & Fail & Fail\\
+crs11\_capture\_late & 0 & 777.8 & Landed & Fail & Fail & 761.3 & Landed & Fail & Fail\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[!htb]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Uncertainty suite. Nitrogen use is cumulative over the mission (kg). Contact scores four terminal errors. Overall adds timing, tilt, body rate, main propellant and settling.}
+\begin{tabular}{@{}lr rlll rlll@{}}\toprule
+& & \multicolumn{4}{c}{ZEM/ZEV} & \multicolumn{4}{c}{PDG}\\
+Case & Seed & Gas & Outcome & Contact & Overall & Gas & Outcome & Contact & Overall\\\midrule
+nominal\_s0 & 0 & 482.2 & Landed & Pass & Pass & 482.7 & Landed & Pass & Pass\\
+nominal\_s1 & 1 & 474.8 & Landed & Pass & Pass & 475.5 & Landed & Pass & Pass\\
+dry\_mass\_high & 0 & 478.3 & Landed & Pass & Pass & 486.1 & Landed & Pass & Pass\\
+mass\_knowledge\_high & 0 & 488.6 & Landed & Pass & Pass & 485.5 & Landed & Pass & Pass\\
+thrust\_low & 0 & 492.3 & Landed & Pass & Pass & 497.0 & Landed & Pass & Pass\\
+density\_high & 0 & 494.3 & Landed & Pass & Pass & 488.1 & Landed & Pass & Pass\\
+drag\_low & 0 & 482.8 & Landed & Pass & Pass & 481.1 & Landed & Pass & Pass\\
+gravity\_high & 0 & 2132.4 & Landed & Fail & Fail & 2138.4 & Landed & Fail & Fail\\
+navigation\_noise & 0 & 593.2 & Landed & Fail & Fail & 602.8 & Landed & Fail & Fail\\
+gnss\_outage & 0 & 484.9 & Landed & Pass & Pass & 483.2 & Landed & Pass & Pass\\
+navigation\_bias & 0 & 499.5 & Landed & Fail & Fail & 498.3 & Landed & Fail & Fail\\
+combined\_s1 & 1 & 2107.4 & Landed & Fail & Fail & 2108.8 & Landed & Fail & Fail\\
+\bottomrule\end{tabular}\end{table}
+
+\clearpage
+\section{First-contact accuracy and propellant use}
+The totals in Table~\ref{tab:contact} are from the SAOCOM-1A
+seed~0 pair. Landing guidance started at 436.46~s. First contact occurred at 465.93~s for ZEM/ZEV and 465.94~s for PDG.
+
+\begin{table}[!htb]\centering
+\caption{First contact and landing interval for the nominal flight pair.
+Vertical errors are absolute. Effort is the time integral of squared applied
+thrust-acceleration command.}\label{tab:contact}
+\begin{tabular}{@{}lrrl@{}}\toprule
+Quantity & ZEM/ZEV & PDG & Acceptance\\\midrule
+Horizontal position error (m) & 1.068 & 1.169 & $\leq 5$\\
+Vertical position error (m) & 0.002 & 0.005 & $\leq 0.5$\\
+Horizontal velocity error (m/s) & 0.464 & 0.447 & $\leq 1$\\
+Vertical velocity error (m/s) & 0.153 & 0.084 & $\leq 0.5$\\
+Body tilt (deg) & 0.022 & 0.010 & $\leq 5$\\
+Body rate (deg/s) & 0.044 & 0.040 & $\leq 5$\\
+Main propellant at contact (kg) & 10,206.665 & 10,206.114 & $\geq 1,000$\\
+Main propellant used in landing (kg) & 7,756.673 & 7,757.225 & ---\\
+RCS nitrogen used over mission (kg) & 482.195 & 482.702 & ---\\
+Applied control effort (m$^2$/s$^3$) & 10,825.744 & 10,825.274 & ---\\
+Post-contact assessment & Nominal & Nominal & Settled\\
+\bottomrule
+\end{tabular}\end{table}
+
+The PDG contact descent speed was 1.416~m/s and its absolute error was 0.084~m/s.
+Fuel use is the difference in main propellant mass between the two recorded endpoints.
+
+Figure~\ref{fig:fuel} traces the propellant and effort totals in
+Table~\ref{tab:contact} through the burn. Figure~\ref{fig:errors} compares
+the same first-contact errors with their individual acceptance limits.
+\plotpanel{fuel_effort.png}{Remaining main propellant, cumulative RCS nitrogen use and accumulated applied effort through first contact. The terminal value of the effort integral is reported in Table~\ref{tab:contact}.}{fig:fuel}
+
+
+\clearpage\section{Computation time}
+The full-call timer spans landing guidance on every control tick. On a PDG
+replan tick it includes the planner attempt. The attempt timer measures
+the planner's elapsed host time, and the internal timer covers the
+solver's reported interval. These intervals overlap. An accepted plan is
+sampled on subsequent control ticks. The system executes synchronously at
+the current simulation time. Measured latency and simulated flight time are
+separate clocks.
+
+
+\begin{table}[!htb]\centering\small
+\caption{Measured host latency and replan outcomes. Maxima cover complete
+guidance calls. The fourth column counts PDG calls exceeding 20~ms.}
+\label{tab:times}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+& \multicolumn{2}{c}{Maximum (ms)} & PDG over budget & Plans accepted\\
+Case & ZEM/ZEV & PDG & / full calls & / attempts\\\midrule
+SAOCOM-1A & 0.26 & 5.16 & 0 / 1,475 & 136 / 136\\
+CRS-11 & 0.29 & 7.82 & 0 / 1,567 & 146 / 146\\
+ASDS reference & 0.31 & 8.27 & 0 / 1,366 & 126 / 126\\
+Short deadline & 0.31 & 42.90 & 45 / 1,269 & 16 / 121\\
+GNSS error & 0.30 & 5.29 & 0 / 1,458 & 136 / 136\\
+Higher gravity & 0.32 & 4.75 & 0 / 1,443 & 137 / 137\\
+\bottomrule\end{tabular}\end{table}
+
+Across all 22 conditions, ZEM/ZEV exceeded 20~ms on 0 of 32,377 calls. PDG exceeded it on 45 of 32,375 calls. The campaign allowed 22 concurrent workers, so timing and deadline-based plan selection can vary with host load. Elapsed host time includes work outside the planner. Rejected attempts and late full calls are counted separately.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.92\linewidth]{results/unlimited/short_deadline_replans.pdf}
+\caption{Shortened-deadline PDG replans. 16 of 121 attempts were accepted. The dotted line marks the host-time budget.}
+\label{fig:replans}\end{figure}
+
+The host does not advance the plant during a solve. A timeout can change
+which command the simulator applies, while the model omits physical delay
+between sensing and actuation due to elapsed computation. Table~\ref{tab:timing}
+and Figure~\ref{fig:time} give the reference-flight distributions and time histories.
+\clearpage
+\subsection*{Reference-flight latency distribution}
+\begin{table}[!htb]\centering
+\caption{Host latency for the campaign in Table~\ref{tab:contact}. Full-call
+budget and nominal PDG attempt budget are each 20 ms.}\label{tab:timing}
+\begin{tabular}{@{}lrr@{}}\toprule
+Quantity & ZEM/ZEV & PDG\\\midrule
+Landing calls & 1,474 & 1,475\\
+Full-call median (ms) & 0.178 & 0.189\\
+Full-call 95th percentile (ms) & 0.184 & 4.892\\
+Full-call maximum (ms) & 0.261 & 5.160\\
+Calls over budget & 0 & 0\\
+Plan attempts / accepted & --- & 136 / 136\\
+Attempt median (ms) & --- & 4.688\\
+Reported internal solve median (ms) & --- & 2.493\\
+\bottomrule
+\end{tabular}\end{table}
+The nominal plan attempts account for the upper tail of PDG call times. The worker used a single BLAS thread.
+
+\plotpanel{timing_objective.png}{Full guidance-call latency, PDG attempt latency, and the remaining-horizon objective of each accepted plan. Horizontal timing lines mark the 20 ms budgets.}{fig:time}
+
+\clearpage
+\section{Reference guidance and the settling verdict}
+The three reference-guidance missions used unlimited nitrogen, filtered navigation and seed~0. SAOCOM-1A reached first contact 0.26~m from its target at 0.62~m/s downward (nominal). CRS-11 reached first contact 0.88~m from its target at 0.14~m/s downward (nominal). ASDS reached first contact 1.73~m from its target at 1.40~m/s downward (nominal). See \code{results/unlimited/reference.csv} for the measured nitrogen use and the contact errors.
+
+\chapter{Operating procedures and reproducibility}\label{ch:ops}
+\section{Installation and nominal execution}
+Use CPython 3.12 and a shell in \code{RLV-GNC-Simulator/simulator/}.
+The measurement environment recorded Python 3.12.3, NumPy 2.5.5, SciPy
+1.18.1 and Matplotlib 3.11.2. Install the recorded package versions when
+reproducing the timings. Run the following in a fresh checkout.
+\begin{verbatim}
+python3 -m venv .venv
+.venv/bin/python -m pip install \
+  -r requirements.txt
+.venv/bin/python run.py --list
+.venv/bin/python run.py saocom1a --seed 0 \
+  --guidance zemzev
+\end{verbatim}
+For a saved comparison use the campaign runner. Choose a new or empty
+output directory. Both algorithms run by default.
+\begin{verbatim}
+mkdir -p build
+.venv/bin/python -m analysis.project3 run --model 6dof \
+  --suite sensitivity --case nominal --seed 0 \
+  --output build/report_nominal
+.venv/bin/python -m analysis.project3 inspect \
+  --campaign build/report_nominal
+\end{verbatim}
+Inspect the resolved RCS layout, seed and navigation mode in each job
+manifest. Confirm a completed execution and an empty list of input
+integrity issues. Read \code{flight_summary.json} for physical assessment
+and \code{pdg_events.json} for plan outcomes. The campaign README locates
+the latest metric tables and figures. To open the saved PDG flight in the
+sibling viewer, run the following and open the URL printed by the server.
+\begin{verbatim}
+.venv/bin/python -m analysis.project3 replay \
+  build/report_nominal/runs/sensitivity/nominal/pdg
+\end{verbatim}
+\section{Verification and dispersion campaign}
+\begin{verbatim}
+.venv/bin/python -m unittest discover -s tests -p test_physics.py
+.venv/bin/python -m analysis.project3 check --output build/report_checks
+.venv/bin/python -m analysis.project3 run --model 3dof \
+  --suite baseline --suite initial --output build/report_point_mass
+.venv/bin/python -m analysis.project3 run --model 6dof \
+  --suite sensitivity --suite uncertainty --workers 1 \
+  --output build/report_full
+\end{verbatim}
+The last command requests all 44 flight jobs. Omitting a global seed
+keeps the case-specific assignments. For execution errors read
+\code{execution.log} and the run manifest. For completed flights inspect
+the failed assessment checks before interpreting averages.
+\section{Data files and figure reproduction}
+The measured campaign is \code{7620cc3906744186bc1d0ff12173a843}. All 44 full-flight records use unlimited nitrogen; the 28 point-mass jobs model translation only. The full-flight CSV identifies each mission, law, seed, supply, campaign, analysis and source hash.
+
+\begin{verbatim}
+.venv/bin/python -m analysis.project3 run --suite all --model both \
+  --workers 22 --output build/unlimited_repeat
+.venv/bin/python -m analysis.project3 inspect --campaign build/unlimited_repeat
+PLOTS=../reports/project3/results
+.venv/bin/python "$PLOTS/default20/export_campaign.py" build/unlimited_repeat \
+  --output build/unlimited_figures
+.venv/bin/python "$PLOTS/guidance_comparison/plot_comparison.py" \
+  --data-dir build/unlimited_figures
+\end{verbatim}
+The portable data and figures are in \code{results/unlimited/}. For the three
+reference-law flights, run \code{run.py} with the corresponding mission and
+seed~0. Supply defaults to unlimited for both entry points. Time-dependent
+planner outcomes and host latency can differ across repeats.
+
+\chapter{Applicability and open qualification work}\label{ch:qualification}
+Constrained planning gave a measurable advantage when the point-mass test
+required sustained maximum thrust. ZEM/ZEV met all four contact tolerances on 11 of 22 flights and all assessment checks on 11. PDG met the contact tolerances on 12 and all checks on 12. Some cases repeat the nominal mission and seed. The counts describe the configured campaign and do not estimate a recovery probability.
+
+The clearest shared failure in this campaign is the shortened deadline.
+Both flights tipped after contacting the deck at about 20~m/s downward.
+The PDG planner also rejected 105 of 121 attempts. The analytical law
+tipped without a planner, so the paired runs alone cannot attribute the
+failure to rejected replans. A candidate redesign would let the guidance
+reconsider its terminal time when the requested endpoint becomes infeasible.
+Its effect on contact speed and computation time has yet to be measured.
+
+Navigation error poses a separate risk. The GNSS-step pair settled but
+exceeded the vertical-speed tolerance (Table~\ref{tab:stress}). Unlimited
+RCS supply also masks any loss of attitude authority due to gas depletion.
+The measured consumption quantifies simulated demand. A vehicle with a
+finite tank would need an independent inventory and authority assessment.
+
+\section{Extending the test envelope}
+The case file fixes perturbations before execution. Representative cases
+in the uncertainty suite raise dry reference mass from 25,600 to
+25,856~kg, multiply each engine's thrust by 0.99, scale density by
+1.03, or remove GNSS updates from 436 to 470~s. The shortened-deadline pair in Chapter~\ref{ch:results} provides the comparison point for testing a revised choice of time-to-go. Pair each case by mission and seed. Record the
+difference in minimum thrust margin, vertical contact velocity and
+remaining main propellant for the two methods. The case set has
+repeated conditions and seeds, so each pass fraction describes the
+listed scenarios.
+
+\todo{qualification}{%
+  \todoitem{Evaluate the braking-margin redesign}{Compare the revised and reference rules from identical entry states. Measure contact descent speed, horizontal miss, settling, propellant use and computation time.}}
+
+\clearpage
+\section{Matched sea-recovery comparison}
+All three ASDS trajectories start landing guidance at the same simulation time
+and from the same 27-state plant vector (absolute component tolerance
+$10^{-8}$). The reference flight was replayed from its recorded configuration.
+Its contact miss, horizontal speed, downward speed and integrated RCS use
+reproduce the archived values to the same tolerance. Figure~\ref{fig:asdsreview}
+uses actual deck-relative CG velocities. Each flight has its own contact clock.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.92\linewidth,height=.31\textheight,keepaspectratio]{results/recovery_comparison/asds_contact_comparison.pdf}
+\caption{Last eight seconds above the deck. Markers show when the onboard
+remaining-time estimate first crosses the start and end of the lateral fade.
+For the two Project~3 laws these also mark the transition to terminal capture.
+The dotted line and shaded band mark the horizontal and downward contact-speed limits.}
+\label{fig:asdsreview}\end{figure}
+
+At five seconds to contact the reference, ZEM/ZEV and PDG horizontal speeds
+were 3.21, 11.59 and 12.09~m/s. At the scheduled terminal epoch the latter two
+had actual downward speeds of 1.58 and 1.57~m/s. Contact followed 0.094 and
+0.324~s later. Both then fell below the 1--2~m/s acceptance band. Their
+horizontal speeds already exceeded 1~m/s at the scheduled epoch. The two
+errors therefore require separate interpretation.
+
+\begin{table}[!htb]\centering\small
+\caption{ASDS seed~0 with unlimited nitrogen. The late-capture setting uses
+the existing 4-to-1~s transition in place of 6-to-2~s, measured on the onboard
+estimate. Pass requires four first-contact tolerances.}
+\label{tab:asdsreview}
+\begin{tabular}{@{}llrrrrl@{}}\toprule
+Law & Transition & Miss (m) & Horiz. (m/s) & Down (m/s) & RCS (kg) & Pass\\\midrule
+Reference & Reference & 1.73 & 0.058 & 1.398 & 431.7 & Yes\\
+ZEM/ZEV & Default & 4.76 & 2.703 & 0.801 & 447.4 & No\\
+ZEM/ZEV & Late & 1.34 & 1.189 & 1.585 & 491.8 & No\\
+PDG & Default & 4.78 & 2.250 & 0.322 & 469.9 & No\\
+PDG & Late & 0.72 & 0.398 & 3.296 & 505.8 & No\\
+\bottomrule\end{tabular}\end{table}
+
+With the later transition, ZEM/ZEV met the downward-speed band and exceeded
+the horizontal limit by 0.189~m/s. PDG met the horizontal-speed limit but
+exceeded the downward-speed ceiling by 1.296~m/s and the 0.5~m vertical
+position tolerance by 0.114~m. Both vehicles settled. Both consumed more
+modeled nitrogen than their default counterparts.
+
+\clearpage
+\section{Short-deadline reachability and computation time}
+The prescribed short, nominal and long deadlines correspond to 26.07, 28.97
+and 31.87~s at landing entry. The recorded entry estimates, target, mass and
+limits agree across all three cases. With the original flight settings,
+PDG contacted at downward speeds of 20.17, 1.42 and 0.89~m/s respectively.
+Only the nominal case met all terminal tolerances. A longer time to land
+therefore helped over part of this interval.
+
+We repeated the planner solve on three frozen inputs from the short flight.
+Only the terminal epoch changed within each comparison. Each result in
+Table~\ref{tab:horizonreview} repeated three times with a 200~ms solver budget.
+The infeasibility check tests the required velocity change against the
+available thrust. A timeout leaves feasibility unresolved.
+
+\begin{table}[!htb]\centering\small
+\caption{Offline PDG outcomes on the short flight's onboard state at each
+milestone. The column labels identify the original prescribed terminal epochs.}
+\label{tab:horizonreview}
+\begin{tabular}{@{}lrrll@{}}\toprule
+Milestone & Mission time (s) & Short & Nominal & Long\\\midrule
+Landing entry & 436.46 & Valid & Valid & Valid\\
+Fade begins & 456.88 & Infeasible & Timeout & Timeout\\
+Fade complete & 460.48 & Infeasible & Timeout & Timeout\\
+\bottomrule\end{tabular}\end{table}
+
+In the archived short flight, 16 of 121 replans passed, 60 failed the
+velocity reachability test and 45 exceeded the planner budget. To isolate the
+timing effect in closed loop, we reran the short flight at the same seed and
+deadline with 20 and 200~ms budgets. The 200~ms setting is an offline
+diagnostic. The course implementation retains its 20~ms full-call criterion.
+The simulator keeps plant time fixed during computation.
+
+\begin{table}[!htb]\centering\small
+\caption{Two independently timed repeats of the short-deadline flight at seed~0.
+Counts refer to PDG replan attempts. Miss and downward speed are measured at first contact.}
+\label{tab:budgetreview}
+\begin{tabular}{@{}rrrrrrrl@{}}\toprule
+Pair & Budget (ms) & Valid & Timeout & Infeasible & Miss (m) & Down (m/s) & Settling\\\midrule
+1 & 20 & 15 & 46 & 60 & 9.02 & 20.18 & Tipped\\
+1 & 200 & 45 & 7 & 69 & 6.59 & 13.72 & Unsettled\\
+2 & 20 & 16 & 45 & 60 & 9.03 & 20.17 & Tipped\\
+2 & 200 & 45 & 7 & 69 & 6.59 & 13.72 & Unsettled\\
+\bottomrule\end{tabular}\end{table}
+
+The larger budget increased accepted plans in both pairs. None of the four
+flights met the contact-speed criteria. Once commands differed, each flight
+visited different states, so the infeasibility counts can change with the budget.
+
+These measurements test the role of the prescribed horizon, a question
+also studied by Blackmore et al.~\cite{minimumerror}. Their minimum-error
+formulation permits a different feasible landing location. The simulated
+flights here retain the assigned landing point. The experiment uses the
+existing solver and compares one seed per mission. Flight-level timing can
+vary with host load.
+
+The data and reproduction script are in \code{results/recovery_comparison/}.
+
+\clearpage
+\section{Convex relaxation of the minimum-effort planner}
+The optional \code{lcvx} backend uses Clarabel 0.11.1 and the same
+80-interval fixed-time problem, squared-acceleration objective and endpoint
+constraints as the SLSQP baseline. The lifted thrust bound is motivated by
+A\c{c}\i kme\c{s}e et al.~\cite{acikmese}. Their minimum-fuel theorem does
+not establish losslessness for this discrete minimum-effort objective.
+
+Let $l=T_{\min}/m$, $h=T_{\max}/m$ and $c=\cos\theta_{\max}\geq0$.
+Introducing a magnitude variable with
+$\norm{\vect u}\leq\sigma$, $l\leq\sigma\leq h$ and
+$u_U\geq c\sigma$, then eliminating $\sigma$, gives
+\[
+ \norm{\vect u}\leq h,\qquad u_U\geq c\norm{\vect u},\qquad u_U\geq c l .
+\]
+Both backends first try the same analytical minimum. After a numerical
+solve the original thrust magnitude, pointing angle and endpoint are
+checked independently. A candidate below the physical floor receives
+\code{relaxation_gap} and supplies no flight command.
+
+\begin{table}[!htb]\centering\small
+\caption{Matched point-mass inputs. Fraction of ten checked plans available
+within 20~ms and median planner-command wall time, including rejections.
+The common feasibility precheck rejected the unreachable case on every trial.}
+\label{tab:conicbench}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & \multicolumn{2}{c}{SLSQP} & \multicolumn{2}{c}{Convex relaxation}\\
+Case & Accepted & Median (ms) & Accepted & Median (ms)\\\midrule
+Nominal & 10/10 & 4.03 & 10/10 & 4.03\\
+Active upper bound & 10/10 & 10.30 & 10/10 & 6.18\\
+Active lower bound & 0/10 & 21.55 & 0/10 & 4.16\\
+Lateral lower bound & 0/10 & 23.02 & 0/10 & 3.70\\
+\bottomrule\end{tabular}\end{table}
+
+In the lateral-floor test the mass is 35,000~kg and the minimum thrust is
+350~kN. The relaxed optimum uses 332.5~kN with effort
+902.5~m$^2$/s$^3$. The original problem has effort at least
+$10\,(350000/35000)^2=1000$~m$^2$/s$^3$. With a 5~s offline budget SLSQP
+attained this bound and passed the original constraints. This case has a
+strict relaxation gap even allowing unlimited computation time.
+
+\begin{table}[!htb]\centering\small
+\caption{Matched 6-DOF flights at seed~0 and the original 20~ms budget.
+Both backends received the recorded flight's landing-entry state and
+navigation input. Down is deck-relative downward speed at first contact.}
+\label{tab:conicflight}
+\begin{tabular}{@{}llrrrrl@{}}\toprule
+Case & Backend & Plans accepted & Miss (m) & Horiz. (m/s) & Down (m/s) & Settling\\\midrule
+ASDS & SLSQP & 126/126 & 4.78 & 2.25 & 0.32 & Settled\\
+ASDS & LCVX & 126/126 & 4.78 & 2.25 & 0.32 & Settled\\
+Short & SLSQP & 16/121 & 9.03 & 2.82 & 20.17 & Tipped\\
+Short & LCVX & 45/121 & 6.87 & 2.53 & 13.90 & Unsettled\\
+\bottomrule\end{tabular}\end{table}
+
+On ASDS all 126 replans used the shared analytical solution. The numerical
+backend therefore had no effect on the trajectory. On the short flight SLSQP
+timed out 45 times. LCvx had no timeouts, accepted 45 plans and classified
+76 attempts as infeasible. Both missed the terminal tolerances. These counts
+describe the states visited by each closed loop and the timing of this run.
+
+\clearpage
+\section{Vertical control at first foot contact}
+We compared the existing vertical command with a predictor of first foot
+contact. Both modes use the original horizontal law, capture clock and
+PDG deadline. The flight case, seed~0, unlimited RCS supply, plant state
+and guidance input at landing entry matched in each pair. The observer
+records predictions while applying the existing commands. The experimental
+mode changes vertical thrust and cutoff after entry into full terminal capture.
+
+The predictor projects four deployed footpads using the estimated CG state,
+attitude and body rate. For each held engine command it propagates vertical
+motion using center-engine chamber telemetry and the onboard throttle or
+shutdown lag. It scores CG downward speed at the first predicted pad crossing.
+Over this short horizon, mass, attitude, non-thrust acceleration, deck rate
+and pad offset rates are treated as constant. The feedback uses onboard
+estimates. Actual pad heights and first-contact velocities enter only the
+post-flight evaluation.
+
+\begin{table}[!htb]\centering\small
+\caption{Downward CG speed at actual first contact. The accepted range is
+1--2~m/s. The last columns count flights meeting all terminal position and
+velocity tolerances for both laws combined. All 16 flights settled.}
+\label{tab:verticaltrial}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{ZEM/ZEV (m/s)} & \multicolumn{2}{c}{PDG (m/s)} &
+ \multicolumn{2}{c}{Terminal passes}\\
+Case & Existing & Predictor & Existing & Predictor & Existing & Predictor\\\midrule
+Nominal & 1.35 & 1.49 & 1.42 & 1.50 & 2/2 & 2/2\\
+ASDS & 0.80 & 1.56 & 0.32 & 1.67 & 0/2 & 0/2\\
+GNSS bias & 0.38 & 1.05 & 0.38 & 1.07 & 0/2 & 2/2\\
+Higher gravity & 5.16 & 5.16 & 5.30 & 5.03 & 0/2 & 0/2\\
+\bottomrule\end{tabular}\end{table}
+
+Vertical-speed passes increased from two to six of eight. The nominal
+flights continued to pass and both GNSS-bias flights reached the acceptance
+band. On ASDS both predictors met the vertical-speed target, but horizontal
+contact speeds remained above 1~m/s. The PDG horizontal miss also increased
+from 4.78 to 5.13~m against a 5~m limit.
+
+\paragraph{Forecast accuracy in higher gravity.} At the last tick at least 0.2~s before first contact, the two predictors
+estimated 2.42--2.45~m of clearance under the lowest foot. Reconstruction
+from the actual state gave 1.28--1.31~m. The predicted time remaining was
+0.53--0.54~s, compared with 0.205--0.215~s in the flight records. Forecast
+sink speeds were 1.53 and 1.45~m/s. Actual first-contact sink speeds were
+5.16 and 5.03~m/s. Thus the onboard state overestimated the remaining
+clearance by about 1.14~m in both flights.
+A held-command forecast can also differ from the realized contact because
+the controller updates its command on subsequent ticks.
+
+The published \code{results/vertical_contact/predictions.csv} records the
+forecast, actual clearance, actual sink at the forecast epoch and actual sink
+at contact. Samples cover 1.0, 0.5, 0.2 and 0.05~s before contact.
+The \code{forecast_status} field distinguishes a future crossing from an
+estimated pad already at the surface or no predicted crossing.
+
+\appendix
+\chapter{Assignment coverage and remaining work}\label{app:todos}
+The course brief specifies six baseline features (p.~5), four verification
+cases and six groups of plots and metrics (p.~6). The evidence below is
+organized by the evaluation weights on p.~8 of the brief.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Course category and weight & Evidence in this report \\\midrule
+Problem formulation (15\%) & Target, limits and acceptance criteria in Chapter~\ref{sec:architecture} (p.~\pageref{sec:architecture}). \\
+ZEM/ZEV (20\%) & Estimated state, time-to-go, gravity, feedback derivation and saturation in Chapter~\ref{sec:guidance} (p.~\pageref{sec:guidance}). \\
+Optimization (25\%) & Fixed-time 3-DOF minimum-effort problem with thrust and terminal constraints. Table~\ref{tab:benchmark} (p.~\pageref{tab:benchmark}) compares nominal, active-bound and infeasible cases. \\
+Simulator and navigation (10\%) & Project~2 filter and flight-software interface in Chapter~\ref{sec:nav} (p.~\pageref{sec:nav}). Propellant gauging and prescribed deck motion are idealized inputs. Replay commands appear in Chapter~\ref{ch:ops}. \\
+Verification and robustness (15\%) & Initial position and velocity dispersion in Chapter~\ref{ch:verify}. Nominal convergence, navigation error and plant mismatch in Chapter~\ref{ch:results} (p.~\pageref{ch:results}). Both laws pass the nominal flight and fail some perturbations. \\
+Reasoning and assumptions (10\%) & Chapter~\ref{ch:qualification} (p.~\pageref{ch:qualification}) discusses failure evidence, unlimited nitrogen and a proposed redesign. Its performance is unverified. \\
+Report and presentation (5\%) & Manual and reproduction instructions in Chapter~\ref{ch:ops} (p.~\pageref{ch:ops}). The presentation is a separate deliverable. \\\bottomrule
+\end{tabularx}\end{center}
+
+The required histories appear in Figures~\ref{fig:traj} and~\ref{fig:states}
+(trajectory and state), \ref{fig:acc} and~\ref{fig:thrust} (commands and thrust
+direction), \ref{fig:zem} (ZEM/ZEV), \ref{fig:errors} (terminal errors),
+\ref{fig:fuel} and~\ref{fig:margins} (consumption, effort and constraint
+margins), and \ref{fig:time} (computation time).
+
+\paragraph{Before submission.} Replace the four author placeholders and
+prepare the required 12--15 minute presentation and Q\&A. Use the measured
+failure cases to explain the proposed redesign and its evidence limits.
+\paragraph{Optional follow-up studies.} These studies would strengthen
+individual engineering claims. The course baseline does not require them.
+\begingroup
+\color{todoblue}
+\renewcommand{\todoitem}[2]{\item[{\setlength{\fboxsep}{0pt}\fbox{\rule{0pt}{.65em}\rule{.65em}{0pt}}}] \hyperref[todo:\todokey]{#1}\nobreak\dotfill\pageref{todo:\todokey}}
+\begin{itemize}
+\reportchecklist
+\end{itemize}
+\endgroup
+
+\begin{thebibliography}{9}
+\bibitem{project3} M2795.007800, \emph{Project 3. Development of Guidance
+Algorithms}, course brief, pp.~4--8. \code{reports/project3/RSLV_GNC_Project3.pdf}.
+\bibitem{project2} \emph{A Falcon 9 First-Stage Simulator with Navigation in
+the Loop}, Project 2 report, 10 November 2026, Sections 2--8 and
+Appendices S2--S9. \code{reports/project2/Project2_Simulator_and_Navigation_Report.pdf}.
+\bibitem{campaign} \emph{Unlimited-Nitrogen Full Campaign}, Project 3
+simulation record, 26 November 2026. \code{simulator/build/unlimited_full/campaign.json}.
+Chapter~\ref{ch:ops} identifies the published metrics and the corresponding flight logs.
+
+\bibitem{carradori}
+J. Carradori, \emph{6-DOF Atmospheric Rocket Landing Guidance Using
+Meta-Reinforcement Learning}, master's thesis, Delft University of
+Technology, 2024, Sec.~6.3.
+\href{https://resolver.tudelft.nl/uuid:bf2a598c-9694-40cd-8dec-03b73d539b54}{TU Delft Repository}.
+
+\bibitem{minimumerror} L. Blackmore, B. A\c{c}\i kme\c{s}e and D. P. Scharf,
+\textquotedblleft Minimum-Landing-Error Powered-Descent Guidance for
+Mars Landing Using Convex Optimization,\textquotedblright{}
+\emph{Journal of Guidance, Control, and Dynamics}, vol.~33, no.~4, 2010.
+DOI 10.2514/1.47202.
+\bibitem{acikmese}
+B. A\c{c}\i kme\c{s}e, J. M. Carson III, and L. Blackmore,
+\textquotedblleft Lossless Convexification of Nonconvex Control Bound and
+Pointing Constraints of the Soft Landing Optimal Control Problem,\textquotedblright\
+\emph{IEEE Transactions on Control Systems Technology},
+vol. 21, no. 6, pp. 2104--2113, 2013.
+\href{https://doi.org/10.1109/TCST.2012.2237346}{DOI 10.1109/TCST.2012.2237346}.
+
+\end{thebibliography}
+\end{document}

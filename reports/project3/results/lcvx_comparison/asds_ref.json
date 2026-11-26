@@ -1,0 +1,50 @@
+[
+  {
+    "case": "asds_ref",
+    "seed": 0,
+    "solver": "slsqp",
+    "entry_s": 489.3999999996274,
+    "statuses": {
+      "valid": 126
+    },
+    "reasons": {
+      "accepted": 126
+    },
+    "shared_analytic_optima": 126,
+    "accepted": 126,
+    "attempts": 126,
+    "max_full_ms": 4.47151530534029,
+    "calls": 1366,
+    "over_20ms": 0,
+    "miss_m": 4.7849384662023535,
+    "horizontal_m_s": 2.2499951636162296,
+    "sink_m_s": 0.32161712617952926,
+    "contact_pass": false,
+    "overall_pass": false,
+    "settling": "nominal"
+  },
+  {
+    "case": "asds_ref",
+    "seed": 0,
+    "solver": "lcvx",
+    "entry_s": 489.3999999996274,
+    "statuses": {
+      "valid": 126
+    },
+    "reasons": {
+      "accepted": 126
+    },
+    "shared_analytic_optima": 126,
+    "accepted": 126,
+    "attempts": 126,
+    "max_full_ms": 4.430994391441345,
+    "calls": 1366,
+    "over_20ms": 0,
+    "miss_m": 4.7849384662023535,
+    "horizontal_m_s": 2.2499951636162296,
+    "sink_m_s": 0.32161712617952926,
+    "contact_pass": false,
+    "overall_pass": false,
+    "settling": "nominal"
+  }
+]

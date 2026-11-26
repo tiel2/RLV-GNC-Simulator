@@ -1,0 +1,4 @@
+mission,guidance,rcs_layout,seed,initial_rcs_kg,final_rcs_kg,horizontal_position_m,vertical_position_error_m,horizontal_speed_m_s,sink_speed_m_s,vertical_speed_error_m_s,terminal_pass,landing
+saocom1a,reference,legacy20,0,100,0,0.7503287499882415,0.07817204004450289,0.5743470427578735,0.23681854787560505,1.263181452124395,False,nominal
+crs11,reference,legacy20,0,100,0,2.23248022604193,0.054108121812776515,0.8122704445260472,0.4873753355473926,1.0126246644526073,False,unsettled
+asds_ref,reference,legacy20,0,100,0,5.8065481007596675,0.48150102058980165,4.156479366716762,3.065792406631378,1.565792406631378,False,unsettled

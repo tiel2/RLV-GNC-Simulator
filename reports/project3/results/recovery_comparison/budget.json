@@ -1,0 +1,64 @@
+[
+  {
+    "law": "pdg",
+    "seed": 0,
+    "settings": {
+      "pdg_time_budget_s": 0.02
+    },
+    "contact_s": 461.8349999996525,
+    "miss_m": 9.028023548901823,
+    "vertical_position_error_m": 0.26527524571257644,
+    "lateral_m_s": 2.8211643449956836,
+    "sink_m_s": 20.174772840624108,
+    "outcome": "tipped",
+    "landing": "tipped",
+    "terminal_pass": false,
+    "overall_pass": false,
+    "rcs_kg": 530.3190306101066,
+    "full_calls": 1269,
+    "max_ms": 40.58437794446945,
+    "over_20ms": 46,
+    "source_counts": {
+      "pdg_plan": 157,
+      "pdg_previous_plan": 21,
+      "zemzev_fallback": 1023,
+      "terminal_capture": 68
+    },
+    "statuses": {
+      "valid": 16,
+      "timeout": 45,
+      "infeasible": 60
+    }
+  },
+  {
+    "law": "pdg",
+    "seed": 0,
+    "settings": {
+      "pdg_time_budget_s": 0.2
+    },
+    "contact_s": 461.97999999965236,
+    "miss_m": 6.59418044691598,
+    "vertical_position_error_m": 0.07787636467140012,
+    "lateral_m_s": 2.4564330859728667,
+    "sink_m_s": 13.720888002723624,
+    "outcome": "unsettled",
+    "landing": "unsettled",
+    "terminal_pass": false,
+    "overall_pass": false,
+    "rcs_kg": 687.5476011816214,
+    "full_calls": 1277,
+    "max_ms": 236.16499453783035,
+    "over_20ms": 36,
+    "source_counts": {
+      "pdg_plan": 447,
+      "pdg_previous_plan": 21,
+      "zemzev_fallback": 733,
+      "terminal_capture": 76
+    },
+    "statuses": {
+      "valid": 45,
+      "timeout": 7,
+      "infeasible": 69
+    }
+  }
+]

@@ -1,0 +1,23 @@
+suite,case,attempts,accepted,rejected,statuses_timeout,statuses_infeasible,all_attempts_accepted,postcheck_passed,terminal_pass,pass,outcome,failed_checks
+sensitivity,actuator_delay,133,133,0,,,True,133,False,False,unsettled,"[""vertical_velocity_m_s"", ""settled_nominal""]"
+sensitivity,asds_ref,126,123,3,3,,False,123,False,False,unsettled,"[""horizontal_position_m"", ""horizontal_velocity_m_s"", ""vertical_velocity_m_s"", ""compute_time"", ""body_rate"", ""settled_nominal""]"
+sensitivity,capture_late,142,142,0,,,True,142,True,True,landed,[]
+sensitivity,crs11,146,146,0,,,True,146,False,False,unsettled,"[""horizontal_velocity_m_s"", ""settled_nominal""]"
+sensitivity,crs11_capture_late,151,151,0,,,True,151,False,False,unsettled,"[""vertical_velocity_m_s"", ""settled_nominal""]"
+sensitivity,deadline_long,151,151,0,,,True,151,False,False,landed,"[""vertical_velocity_m_s""]"
+sensitivity,deadline_short,122,15,107,46,61,False,19,False,False,tipped,"[""horizontal_position_m"", ""vertical_position_m"", ""horizontal_velocity_m_s"", ""vertical_velocity_m_s"", ""compute_time"", ""body_rate"", ""settled_nominal""]"
+sensitivity,floor_5s,137,137,0,,,True,137,True,True,landed,[]
+sensitivity,navigation_step,137,137,0,,,True,137,False,False,landed,"[""horizontal_velocity_m_s"", ""vertical_velocity_m_s""]"
+sensitivity,nominal,137,137,0,,,True,137,True,True,landed,[]
+uncertainty,combined_s1,138,138,0,,,True,138,False,False,landed,"[""vertical_velocity_m_s""]"
+uncertainty,density_high,135,135,0,,,True,135,True,True,landed,[]
+uncertainty,drag_low,146,146,0,,,True,146,True,True,landed,[]
+uncertainty,dry_mass_high,136,136,0,,,True,136,True,True,landed,[]
+uncertainty,gnss_outage,137,137,0,,,True,137,True,True,landed,[]
+uncertainty,gravity_high,137,137,0,,,True,137,False,False,landed,"[""vertical_velocity_m_s""]"
+uncertainty,mass_knowledge_high,137,137,0,,,True,137,True,True,landed,[]
+uncertainty,navigation_bias,137,137,0,,,True,137,False,False,landed,"[""horizontal_velocity_m_s"", ""vertical_velocity_m_s""]"
+uncertainty,navigation_noise,136,136,0,,,True,136,False,False,landed,"[""vertical_velocity_m_s""]"
+uncertainty,nominal_s0,137,137,0,,,True,137,True,True,landed,[]
+uncertainty,nominal_s1,137,137,0,,,True,137,True,True,landed,[]
+uncertainty,thrust_low,134,134,0,,,True,134,True,True,landed,[]

@@ -1,0 +1,57 @@
+[
+  {
+    "case": "deadline_short",
+    "seed": 0,
+    "solver": "slsqp",
+    "entry_s": 436.4599999996756,
+    "statuses": {
+      "valid": 16,
+      "timeout": 45,
+      "infeasible": 60
+    },
+    "reasons": {
+      "accepted": 16,
+      "flight_compute_budget_exceeded": 45,
+      "velocity_moment_outside_admissible_convex_hull": 60
+    },
+    "shared_analytic_optima": 2,
+    "accepted": 16,
+    "attempts": 121,
+    "max_full_ms": 40.975505486130714,
+    "calls": 1269,
+    "over_20ms": 46,
+    "miss_m": 9.028023548901823,
+    "horizontal_m_s": 2.8211643449956836,
+    "sink_m_s": 20.174772840624108,
+    "contact_pass": false,
+    "overall_pass": false,
+    "settling": "tipped"
+  },
+  {
+    "case": "deadline_short",
+    "seed": 0,
+    "solver": "lcvx",
+    "entry_s": 436.4599999996756,
+    "statuses": {
+      "valid": 45,
+      "infeasible": 76
+    },
+    "reasons": {
+      "accepted": 45,
+      "clarabel_PrimalInfeasible": 7,
+      "velocity_moment_outside_admissible_convex_hull": 69
+    },
+    "shared_analytic_optima": 2,
+    "accepted": 45,
+    "attempts": 121,
+    "max_full_ms": 6.73232227563858,
+    "calls": 1276,
+    "over_20ms": 0,
+    "miss_m": 6.873992004197717,
+    "horizontal_m_s": 2.532966605441155,
+    "sink_m_s": 13.897872149515358,
+    "contact_pass": false,
+    "overall_pass": false,
+    "settling": "unsettled"
+  }
+]

@@ -1,0 +1,535 @@
+{
+  "point_mass": {
+    "initial_position_enu_m": [
+      100.0,
+      -60.0,
+      1000.0
+    ],
+    "initial_velocity_enu_m_s": [
+      -1.0,
+      2.0,
+      -50.0
+    ],
+    "thrust_accel_min_m_s2": 0.0,
+    "thrust_accel_max_m_s2": 30.0,
+    "tilt_max_deg": 25.0,
+    "mass_kg": 35000.0,
+    "gravity_enu_m_s2": [
+      0.0,
+      0.0,
+      -9.80665
+    ],
+    "drag": false,
+    "target_position_enu_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "terminal_time_s": 38.83495145631068
+  },
+  "flight": {
+    "nominal_mission": "saocom1a",
+    "seed": 0,
+    "config": {
+      "align": true,
+      "slosh": true,
+      "flex": true,
+      "perfect_nav": false,
+      "radar": true,
+      "notch": true,
+      "drag_adapt": false,
+      "log_rate": 10.0,
+      "t_max": 900.0,
+      "deck_heave": [
+        0.0,
+        8.0
+      ],
+      "landing_capture_start_s": 6.0,
+      "landing_capture_end_s": 2.0
+    }
+  },
+  "terminal_limits": {
+    "horizontal_position_m": 5.0,
+    "vertical_position_m": 0.5,
+    "horizontal_velocity_m_s": 1.0,
+    "vertical_velocity_m_s": 0.5
+  },
+  "guidance_call_budget_ms": 20.0,
+  "contact_limits": {
+    "tilt_deg": 5.0,
+    "body_rate_deg_s": 5.0,
+    "min_main_propellant_kg": 1000.0
+  },
+  "cases": [
+    {
+      "name": "nominal"
+    },
+    {
+      "name": "initial dispersion",
+      "initial_state": [
+        150.0,
+        -90.0,
+        1100.0,
+        1.0,
+        -1.0,
+        -55.0
+      ],
+      "terminal_time_s": 38.93805309734513
+    },
+    {
+      "name": "navigation bias",
+      "position_bias": [
+        0.5,
+        -0.3,
+        0.2
+      ],
+      "velocity_bias": [
+        0.02,
+        0.0,
+        0.03
+      ]
+    },
+    {
+      "name": "gravity mismatch",
+      "gravity_scale": 1.01
+    }
+  ],
+  "optimization": {
+    "objective": "integral_squared_thrust_acceleration",
+    "num_intervals": 80,
+    "input_hold": "zero_order_hold",
+    "prediction_mass": "frozen_at_guidance_input",
+    "known_acceleration": "frozen_at_guidance_input",
+    "terminal_constraints": "position_velocity_equalities",
+    "thrust_lower_bound": "original_magnitude",
+    "terminal_slack": false,
+    "solver": "scipy.optimize.SLSQP",
+    "max_iterations": 300,
+    "ftol": 1e-11,
+    "postcheck_tolerances": {
+      "position_m": 0.001,
+      "velocity_m_s": 0.0001,
+      "thrust_n": 1.0,
+      "tilt_rad": 1e-06
+    }
+  },
+  "comparison_cases": [
+    {
+      "name": "nominal"
+    },
+    {
+      "name": "upper_active",
+      "initial_state": [
+        0,
+        0,
+        300,
+        0,
+        0,
+        -20
+      ],
+      "terminal_time_s": 10.0,
+      "thrust_accel_max_m_s2": 20.0
+    },
+    {
+      "name": "unreachable",
+      "terminal_time_s": 1.0
+    }
+  ],
+  "flight_pdg": {
+    "max_plan_age_s": 0.6
+  },
+  "flight_verification_cases": [
+    {
+      "name": "nominal",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {}
+    },
+    {
+      "name": "deadline_short",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "landing_time_scale": 0.9
+      }
+    },
+    {
+      "name": "deadline_long",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "landing_time_scale": 1.1
+      }
+    },
+    {
+      "name": "floor_5s",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "landing_tgo_floor_s": 5.0
+      }
+    },
+    {
+      "name": "capture_late",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "landing_capture_start_s": 4.0,
+        "landing_capture_end_s": 1.0
+      }
+    },
+    {
+      "name": "navigation_step",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "faults": {
+          "gnss_step": [
+            440,
+            470,
+            [
+              10,
+              -6,
+              2
+            ]
+          ]
+        },
+        "gnss_sigma_scale": 3.0
+      }
+    },
+    {
+      "name": "actuator_delay",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "dispersions": {
+          "ledger": {
+            "propulsion.throttle_tau": 0.6000000000000001,
+            "control.tvc_tau": 0.15000000000000002
+          }
+        }
+      }
+    },
+    {
+      "name": "crs11",
+      "mission": "crs11",
+      "seed": 0,
+      "config": {}
+    },
+    {
+      "name": "asds_ref",
+      "mission": "asds_ref",
+      "seed": 0,
+      "config": {
+        "deck_heave": [
+          0.0,
+          8.0
+        ]
+      }
+    },
+    {
+      "name": "crs11_capture_late",
+      "mission": "crs11",
+      "seed": 0,
+      "config": {
+        "landing_capture_start_s": 4.0,
+        "landing_capture_end_s": 1.0
+      }
+    }
+  ],
+  "uncertainty_point_mass_cases": [
+    {
+      "name": "nominal"
+    },
+    {
+      "name": "position_h_plus",
+      "initial_state": [
+        150.0,
+        -90.0,
+        1000.0,
+        -1.0,
+        2.0,
+        -50.0
+      ]
+    },
+    {
+      "name": "position_h_minus",
+      "initial_state": [
+        50.0,
+        -30.0,
+        1000.0,
+        -1.0,
+        2.0,
+        -50.0
+      ]
+    },
+    {
+      "name": "position_v_plus",
+      "initial_state": [
+        100.0,
+        -60.0,
+        1100.0,
+        -1.0,
+        2.0,
+        -50.0
+      ]
+    },
+    {
+      "name": "position_v_minus",
+      "initial_state": [
+        100.0,
+        -60.0,
+        900.0,
+        -1.0,
+        2.0,
+        -50.0
+      ]
+    },
+    {
+      "name": "velocity_h_plus",
+      "initial_state": [
+        100.0,
+        -60.0,
+        1000.0,
+        4.0,
+        -1.0,
+        -50.0
+      ]
+    },
+    {
+      "name": "velocity_h_minus",
+      "initial_state": [
+        100.0,
+        -60.0,
+        1000.0,
+        -6.0,
+        5.0,
+        -50.0
+      ]
+    },
+    {
+      "name": "velocity_v_plus",
+      "initial_state": [
+        100.0,
+        -60.0,
+        1000.0,
+        -1.0,
+        2.0,
+        -45.0
+      ]
+    },
+    {
+      "name": "velocity_v_minus",
+      "initial_state": [
+        100.0,
+        -60.0,
+        1000.0,
+        -1.0,
+        2.0,
+        -55.0
+      ]
+    },
+    {
+      "name": "combined_plus",
+      "initial_state": [
+        150.0,
+        -90.0,
+        1100.0,
+        4.0,
+        -1.0,
+        -45.0
+      ]
+    },
+    {
+      "name": "combined_minus",
+      "initial_state": [
+        50.0,
+        -30.0,
+        900.0,
+        -6.0,
+        5.0,
+        -55.0
+      ]
+    }
+  ],
+  "uncertainty_flight_cases": [
+    {
+      "name": "nominal_s0",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {}
+    },
+    {
+      "name": "nominal_s1",
+      "mission": "saocom1a",
+      "seed": 1,
+      "config": {}
+    },
+    {
+      "name": "dry_mass_high",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "dispersions": {
+          "ledger": {
+            "mass.dry_stage1": 25856.0
+          }
+        }
+      }
+    },
+    {
+      "name": "mass_knowledge_high",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "dispersions": {
+          "mass_knowledge": 0.01
+        }
+      }
+    },
+    {
+      "name": "thrust_low",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "dispersions": {
+          "engine_thrust": [
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99
+          ]
+        }
+      }
+    },
+    {
+      "name": "density_high",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "dispersions": {
+          "density": 1.03
+        }
+      }
+    },
+    {
+      "name": "drag_low",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "dispersions": {
+          "aero": {
+            "ca": 0.95
+          }
+        }
+      }
+    },
+    {
+      "name": "gravity_high",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "dispersions": {
+          "ledger": {
+            "environment.mu_earth": 402586446218000.0
+          }
+        }
+      }
+    },
+    {
+      "name": "navigation_noise",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "gnss_sigma_scale": 3.0,
+        "imu_grade": 3.0
+      }
+    },
+    {
+      "name": "gnss_outage",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "gnss_outages": [
+          [
+            436,
+            470
+          ]
+        ]
+      }
+    },
+    {
+      "name": "navigation_bias",
+      "mission": "saocom1a",
+      "seed": 0,
+      "config": {
+        "gnss_sigma_scale": 3.0,
+        "faults": {
+          "gnss_step": [
+            440,
+            470,
+            [
+              10,
+              -6,
+              2
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "combined_s1",
+      "mission": "saocom1a",
+      "seed": 1,
+      "config": {
+        "dispersions": {
+          "ledger": {
+            "mass.dry_stage1": 25856.0,
+            "environment.mu_earth": 402586446218000.0
+          },
+          "engine_thrust": [
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99,
+            0.99
+          ],
+          "mass_knowledge": 0.01,
+          "density": 1.03,
+          "aero": {
+            "ca": 0.95
+          }
+        }
+      }
+    }
+  ],
+  "uncertainty_design": {
+    "initial_position_horizontal_m": [
+      50,
+      -30
+    ],
+    "initial_position_vertical_m": 100,
+    "initial_velocity_horizontal_m_s": [
+      5,
+      -3
+    ],
+    "initial_velocity_vertical_m_s": 5,
+    "initial_signs": [
+      -1,
+      1
+    ],
+    "model_width_basis": "parameter_ledger_1sigma_selected_endpoint",
+    "gravity_scale": 1.01,
+    "gravity_basis": "assumed_stress_case",
+    "frozen_input_audit_budget_s": 0.2
+  }
+}

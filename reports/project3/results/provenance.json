@@ -1,0 +1,62 @@
+{
+  "historical_campaigns": {
+    "flight_results": "step8 and step9 flight logs, step10 metrics, step11 comparison",
+    "point_mass_results": "step6 and step9 initial dispersion, step11 comparison",
+    "original_source_hash": null
+  },
+  "offline_pdg_verification_passed": true,
+  "flight_budget_all_valid": false,
+  "step12_checks": {
+    "source_sha256": "5ef4ed88d3e4719c215ed7adc59580404ee08095f21310a8ca4a53ce5a8e4664",
+    "status": "passed",
+    "tests": 101,
+    "elapsed_s": 48.821,
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-7.0.0-31-generic-x86_64-with-glibc2.39",
+    "thread_environment": {
+      "MKL_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    }
+  },
+  "step12_campaigns": {
+    "nominal_flights": {
+      "campaign_id": "69cc949ac1ce49b7aec2cef8532b6601",
+      "created_utc": "2026-11-24T04:10:27.104823+00:00",
+      "status": "completed",
+      "job_count": 2,
+      "source_sha256": "99cd889667cdd8cd72d2a102d527d003ecf1e462fdc7c500be67a843d6b70b55"
+    },
+    "point_mass": {
+      "campaign_id": "571718d99908410cabbe076ae7db7876",
+      "created_utc": "2026-11-24T04:09:16.714336+00:00",
+      "status": "completed",
+      "job_count": 28,
+      "source_sha256": "3fe62a961cb64e8d599ee696495020b8115f14b03b0276758dfa1d7de4865891"
+    }
+  },
+  "case_definition_file_sha256": "682f28a1bb52dad2807c92237da36a0320ec34d367cc82963cf8e29721d47a68",
+  "cleanup_verification": {
+    "date": "2026-11-24",
+    "source_sha256": "cc12eb2143799a170db72a0bdc54884d552b51fd0548a255f8af1774f1cda073",
+    "regression_tests_passed": 101,
+    "baseline_point_mass_jobs_completed": 6,
+    "nominal_landing": {
+      "pdg": {
+        "outcome": "landed",
+        "pass": true
+      },
+      "zemzev": {
+        "outcome": "landed",
+        "pass": true
+      }
+    },
+    "reproduced_figures": 7
+  },
+  "isolated_pdg_status_at_flight_budget": {
+    "nominal": "valid",
+    "upper_active": "valid",
+    "lower_active": "timeout",
+    "lateral_lower_active": "timeout"
+  }
+}

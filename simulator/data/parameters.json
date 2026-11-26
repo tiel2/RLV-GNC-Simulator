@@ -1,0 +1,1417 @@
+{
+ "meta": {
+  "vehicle": "Falcon 9 Block 5",
+  "project": "Project 2 - Vehicle Simulator & Navigation",
+  "confidence_legend": {
+   "known": "Official or reliable published data (operator/agency press kit, user guide)",
+   "estimated": "Inferred from webcast telemetry, figures, or secondary sources",
+   "assumed": "Engineering assumption made where no public information exists",
+   "computed": "Computed in this study from the geometry by the verified Euler solver in cfd/",
+   "superseded": "An earlier assumption, replaced by a computed value and retained only for comparison",
+   "measured": "Taken from a population of real flights in the webcast telemetry archive, with the spread across flights reported"
+  },
+  "note": "Every physical parameter, sensor error and tuning value the simulator, the calibration and the analyses read lives in this file with a confidence class and a source; the report generator audits that no entry goes unread. Numerical constants of the algorithms (integration steps, interpolation grids, iteration limits) stay in the code."
+ },
+ "geometry": {
+  "length_total": {
+   "value": 70.0,
+   "unit": "m",
+   "confidence": "known",
+   "source": "SpaceX Falcon User's Guide, 2025-05-09",
+   "desc": "Overall vehicle length with the standard fairing"
+  },
+  "diameter": {
+   "value": 3.66,
+   "unit": "m",
+   "confidence": "known",
+   "source": "SpaceX Falcon User's Guide, 2025-05-09",
+   "desc": "Core diameter"
+  },
+  "diameter_fairing": {
+   "value": 5.2,
+   "unit": "m",
+   "confidence": "known",
+   "source": "SpaceX Falcon User's Guide, 2025-05-09",
+   "desc": "Fairing diameter"
+  },
+  "tank_wall_offset": {
+   "value": 0.005,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Inner diameter about 3.65 m (research note on UG)",
+   "desc": "Outer radius minus tank inner radius"
+  },
+  "x_nozzle_exit": {
+   "value": 0.0,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Station origin",
+   "desc": "Nozzle exit plane (station origin)"
+  },
+  "x_base": {
+   "value": 1.2,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Merlin 1D nozzle protrusion below the heat shield, from imagery",
+   "desc": "Heat-shield (aerodynamic base) station"
+  },
+  "x_gimbal": {
+   "value": 2.8,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Merlin 1D length about 2.9 m with the gimbal near the injector",
+   "desc": "Engine gimbal plane station"
+  },
+  "x_rp1_bottom": {
+   "value": 3.4,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Thrust structure height above the base, from imagery",
+   "desc": "RP-1 tank bottom (cylinder-equivalent)"
+  },
+  "ullage_frac": {
+   "value": 0.03,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Ullage volume at loading; tank lengths follow from load and density, the LOX tank sits on the RP-1 tank across a common dome (UG)",
+   "desc": "Ullage fraction of each tank"
+  },
+  "x_stage1_top": {
+   "value": 41.2,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "First stage 41.2 m without interstage (Wikipedia, NSF photo measurement 40.5-42.6)",
+   "desc": "Top of stage-1 structure"
+  },
+  "x_interstage_top": {
+   "value": 47.7,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Interstage 6.5 m (Wevolver 47.7 - 41.2); composite over honeycomb (UG)",
+   "desc": "Top of the booster (open interstage)"
+  },
+  "x_stage2_top": {
+   "value": 56.9,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "70 m overall less the 13.1 m fairing",
+   "desc": "Top of stage 2 / fairing base"
+  },
+  "fairing_boattail_len": {
+   "value": 2.9,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "TP1 geometry, from published drawings",
+   "desc": "Fairing boat-tail (reverse taper) length"
+  },
+  "fairing_barrel_len": {
+   "value": 3.5,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "TP1 geometry, from published drawings",
+   "desc": "Fairing cylindrical length"
+  },
+  "fairing_ogive_len": {
+   "value": 6.7,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "TP1 geometry, from published drawings",
+   "desc": "Fairing ogive length"
+  },
+  "engine_ring_radius": {
+   "value": 1.3,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Packing of eight 0.92 m bells inside 3.66 m (research note)",
+   "desc": "Radius of the outer engine ring"
+  },
+  "engine_ring_phase": {
+   "value": 0.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Engine 1 on the body +y axis",
+   "desc": "Azimuth of outer engine 1"
+  },
+  "x_gridfin": {
+   "value": 42.6,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Fins at the base of the interstage, about 41 m above the nozzle exit (UG, FAA)",
+   "desc": "Grid fin centre station"
+  },
+  "gridfin_frontal_area": {
+   "value": 1.95,
+   "unit": "m^2",
+   "confidence": "estimated",
+   "source": "About 21 ft^2 per fin (secondary source, weak)",
+   "desc": "Frontal (flow-through) area of one fin"
+  },
+  "gridfin_height": {
+   "value": 1.6,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Radial span consistent with 1.95 m^2 and imagery",
+   "desc": "Radial span of one fin"
+  },
+  "gridfin_root_offset": {
+   "value": 0.15,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Hinge standoff from imagery",
+   "desc": "Gap between the body and the fin root"
+  },
+  "gridfin_phase": {
+   "value": 45.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Fins in an X relative to the engine-1 axis",
+   "desc": "Azimuth of fin 1"
+  },
+  "x_imu": {
+   "value": 40.5,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Avionics at the top of stage 1 (UG: flight computers on the stage)",
+   "desc": "IMU station"
+  },
+  "gnss_antenna": {
+   "value": 41.0,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Antennas near the top of stage 1",
+   "desc": "GNSS antenna station"
+  },
+  "gnss_antenna_radius": {
+   "value": 1.85,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "On the skin",
+   "desc": "GNSS antenna radial offset"
+  },
+  "x_radar": {
+   "value": 1.2,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Radar altimeter on the base looking aft",
+   "desc": "Radar altimeter station"
+  }
+ },
+ "mass": {
+  "prop_stage1": {
+   "value": 411000.0,
+   "unit": "kg",
+   "confidence": "estimated",
+   "source": "FAA Final EA for the Falcon Program, 2020 (409-411 t); Wikipedia F9 B5",
+   "desc": "Stage-1 propellant load"
+  },
+  "dry_stage1": {
+   "value": 25600.0,
+   "unit": "kg",
+   "confidence": "estimated",
+   "source": "Wevolver 25.6 t (range 22.2-25.6 t)",
+   "desc": "Stage-1 dry mass with legs and fins"
+  },
+  "prop_stage2": {
+   "value": 107500.0,
+   "unit": "kg",
+   "symbol": "m_{p,2}",
+   "confidence": "estimated",
+   "source": "spaceflight101 / community mass breakdown",
+   "desc": "Stage 2 usable propellant mass"
+  },
+  "dry_stage2": {
+   "value": 3900.0,
+   "unit": "kg",
+   "symbol": "m_{d,2}",
+   "confidence": "estimated",
+   "source": "spaceflight101 / community mass breakdown",
+   "desc": "Stage 2 dry mass"
+  },
+  "fairing": {
+   "value": 1900.0,
+   "unit": "kg",
+   "symbol": "m_{fair}",
+   "confidence": "estimated",
+   "source": "Secondary sources",
+   "desc": "Payload fairing mass (both halves)"
+  },
+  "payload_ref": {
+   "value": 3000.0,
+   "unit": "kg",
+   "confidence": "estimated",
+   "source": "SAOCOM-1A, 3,000-3,050 kg",
+   "desc": "Reference payload (validation mission)"
+  },
+  "residual_frac": {
+   "value": 0.005,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Residual volumes withheld (FAA); typical 0.5 percent",
+   "desc": "Unusable residual propellant fraction"
+  },
+  "mixture_ratio": {
+   "value": 2.36,
+   "unit": "-",
+   "confidence": "estimated",
+   "source": "Wevolver; FAA masses imply 2.35",
+   "desc": "Merlin 1D O/F ratio"
+  },
+  "rho_lox": {
+   "value": 1240.0,
+   "unit": "kg/m^3",
+   "confidence": "estimated",
+   "source": "NIST saturated liquid oxygen at 66 K (densified, Spaceflight Now 2016)",
+   "desc": "Densified LOX density"
+  },
+  "rho_rp1": {
+   "value": 825.0,
+   "unit": "kg/m^3",
+   "confidence": "estimated",
+   "source": "RP-1 at 266 K (Spaceflight Now 2016: -7 C)",
+   "desc": "Chilled RP-1 density"
+  },
+  "engine_each": {
+   "value": 470.0,
+   "unit": "kg",
+   "confidence": "estimated",
+   "source": "Tom Mueller (public Q&A)",
+   "desc": "Merlin 1D mass"
+  },
+  "thrust_structure": {
+   "value": 1800.0,
+   "unit": "kg",
+   "confidence": "assumed",
+   "source": "Octaweb, heat shield, plumbing; engineering estimate",
+   "desc": "Engine-section structure"
+  },
+  "legs_total": {
+   "value": 2000.0,
+   "unit": "kg",
+   "confidence": "estimated",
+   "source": "SpaceX via Spaceflight Now 2014: under 2,100 kg",
+   "desc": "Four landing legs"
+  },
+  "legs_x0": {
+   "value": 1.5,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Stowed leg extent from imagery",
+   "desc": "Lower end of the stowed legs"
+  },
+  "legs_len": {
+   "value": 9.0,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Stowed leg length from the 18 m span",
+   "desc": "Stowed leg length"
+  },
+  "gridfins_total": {
+   "value": 1000.0,
+   "unit": "kg",
+   "confidence": "assumed",
+   "source": "Titanium fins 'slightly heavier' than aluminium (Musk, SFN 2017); 250 kg each assumed",
+   "desc": "Four grid fins with actuators"
+  },
+  "interstage": {
+   "value": 1700.0,
+   "unit": "kg",
+   "confidence": "assumed",
+   "source": "Composite interstage, engineering estimate",
+   "desc": "Interstage"
+  },
+  "avionics_rcs": {
+   "value": 700.0,
+   "unit": "kg",
+   "confidence": "assumed",
+   "source": "Avionics, batteries, nitrogen system",
+   "desc": "Avionics and cold-gas system"
+  },
+  "pressurant": {
+   "value": 450.0,
+   "unit": "kg",
+   "confidence": "assumed",
+   "source": "Helium COPVs inside the LOX tank",
+   "desc": "Pressurisation system"
+  },
+  "mvac": {
+   "value": 470.0,
+   "unit": "kg",
+   "confidence": "assumed",
+   "source": "Merlin Vacuum (inside the interstage)",
+   "desc": "Stage-2 engine"
+  }
+ },
+ "propulsion": {
+  "thrust_sl_total": {
+   "value": 7605.0,
+   "unit": "kN",
+   "confidence": "known",
+   "source": "SpaceX Falcon User's Guide, 2025-05-09; FAA Final EA for the Falcon Program, 2020: 845 kN per engine",
+   "desc": "Stage-1 sea-level thrust (Block 5)"
+  },
+  "thrust_vac_total": {
+   "value": 8226.0,
+   "unit": "kN",
+   "confidence": "estimated",
+   "source": "914 kN per engine (old SpaceX page via Wikipedia)",
+   "desc": "Stage-1 vacuum thrust (Block 5)"
+  },
+  "isp_vac": {
+   "value": 311.0,
+   "unit": "s",
+   "confidence": "estimated",
+   "source": "Wikipedia / Everyday Astronaut",
+   "desc": "Merlin 1D vacuum Isp"
+  },
+  "throttle_min": {
+   "value": 0.57,
+   "unit": "-",
+   "confidence": "known",
+   "source": "SpaceX Falcon User's Guide, 2025-05-09: 190,000 lbf down to 108,300 lbf",
+   "desc": "Minimum throttle"
+  },
+  "gimbal_max": {
+   "value": 5.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Not public; typical for Merlin-class engines",
+   "desc": "Gimbal range"
+  },
+  "gimbal_rate_max": {
+   "value": 15.0,
+   "unit": "deg/s",
+   "confidence": "assumed",
+   "source": "Not public; 10-20 deg/s typical",
+   "desc": "Gimbal rate limit"
+  },
+  "rcs_thrust": {
+   "value": 2.5,
+   "unit": "kN",
+   "confidence": "estimated",
+   "source": "Carried over from the legacy model's estimate of about 10 kN with four lateral nozzles firing. No measured Falcon 9 nozzle thrust is used.",
+   "desc": "Cold-gas thrust per thruster"
+  },
+  "rcs_isp": {
+   "value": 65.0,
+   "unit": "s",
+   "symbol": "I_{sp,N_2}",
+   "confidence": "assumed",
+   "source": "Cold-gas nitrogen: about 73 s ideal in vacuum, 60-70 s for flight thrusters; no Falcon 9 figure is public",
+   "desc": "Specific impulse of the nitrogen cold-gas RCS"
+  },
+  "rcs_gas_initial": {
+   "value": 100.0,
+   "unit": "kg",
+   "confidence": "assumed",
+   "source": "Configurable engineering assumption; no flight inventory supplied. Included in mass.avionics_rcs, not added to the launch mass.",
+   "desc": "Reference nitrogen mass within avionics_rcs; legacy finite-tank reserve. Default unlimited runs keep this mass contribution fixed."
+  },
+  "startup_time": {
+   "value": 1.0,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "Not public; S-curve rise to commanded thrust",
+   "desc": "Engine start transient"
+  },
+  "throttle_tau": {
+   "value": 0.2,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "Engineering assumption",
+   "desc": "Throttle response time constant"
+  },
+  "shutdown_tau": {
+   "value": 0.15,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "Engineering assumption",
+   "desc": "Shutdown tail-off time constant"
+  },
+  "rcs_pairs_pitch": {
+   "value": 4.0,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Legacy estimate of four simultaneous nozzles per lateral axis; the explicit independent symmetric banks are an engineering layout assumption",
+   "desc": "Thrusters acting together per pitch/yaw axis in the legacy20 layout"
+  },
+  "rcs_offset_from_top": {
+   "value": 1.0,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Pods near the top of the interstage",
+   "desc": "RCS station below the booster top"
+  },
+  "rcs_pod_length": {
+   "value": 0.4,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Engineering layout assumption; independent banks preserve legacy RCS axis authority",
+   "desc": "Axial span of the pitch/yaw nozzle banks in the legacy20 layout"
+  }
+ },
+ "aerodynamics": {
+  "gridfin_deflect_max": {
+   "value": 20.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Not public",
+   "desc": "Grid fin deflection limit"
+  },
+  "boattail_lift_efficiency": {
+   "value": 0.5,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Lee-side separation halves slender-body boat-tail lift (Hoerner; DATCOM practice)",
+   "desc": "Fraction of slender-body negative lift on contracting area"
+  },
+  "nose_cna_supersonic_gain": {
+   "value": 0.15,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Linear-theory rise of nose CN_alpha above the slender value for blunt ogives",
+   "desc": "Fractional nose lift increase from Mach 1 to 2"
+  },
+  "power_on_base_factor": {
+   "value": 0.15,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Plume fills the base (TP1 correlation)",
+   "desc": "Base drag multiplier with engines running"
+  },
+  "srp_floor": {
+   "value": 0.03,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Floor of the exponential fit to Jarvinen and Adams (NASA CR-124720): a few per cent of the face drag left at high thrust coefficient. The Project 1 retro-propulsion CFD gave about zero (-0.05 to -0.01) and its report used 0.06; 0.03 lies between them and is screened from 0 to 0.09 (Section on assumed values)",
+   "desc": "Minimum face-drag fraction under retro-propulsion"
+  },
+  "retro_drag_factor": {
+   "value": 1.12,
+   "unit": "-",
+   "confidence": "measured",
+   "source": "Measured from the unpowered aerodynamic descent of SAOCOM-1A, the one Block 5 return-to-launch-site flight (calibration.measure_retro_drag, run by calibrate()): D = -m (dV/dt + g sin gamma) against the model's pressure and base drag, after friction and grid-fin drag, with the booster mass from the burn identification; median of its samples. The Block 3/4 value is the block entry in missions.json. The telemetry measures the ballistic coefficient m/(C_A S): the factor carries the error of the identified mass with it (Section on mass closure)",
+   "desc": "Engine-first axial-force calibration factor"
+  }
+ },
+ "environment": {
+  "g0": {
+   "value": 9.80665,
+   "unit": "m/s^2",
+   "symbol": "g_0",
+   "confidence": "known",
+   "source": "ISO 80000-3",
+   "desc": "Standard gravity"
+  },
+  "mu_earth": {
+   "value": 398600441800000.0,
+   "unit": "m^3/s^2",
+   "confidence": "known",
+   "source": "WGS-84 (NIMA TR8350.2)",
+   "desc": "Earth gravitational parameter"
+  },
+  "omega_earth": {
+   "value": 7.292115e-05,
+   "unit": "rad/s",
+   "confidence": "known",
+   "source": "WGS-84 (NIMA TR8350.2)",
+   "desc": "Earth rotation rate"
+  },
+  "j2": {
+   "value": 0.00108262668,
+   "unit": "-",
+   "confidence": "known",
+   "source": "WGS-84 (NIMA TR8350.2)",
+   "desc": "Second zonal harmonic"
+  },
+  "wind_peak": {
+   "value": 0.0,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Nominal runs are calm; dispersed in Monte Carlo up to the Cape winter jet-stream level",
+   "desc": "Jet-stream peak wind speed"
+  },
+  "wind_peak_alt": {
+   "value": 12000.0,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Typical subtropical jet altitude over Florida",
+   "desc": "Altitude of the wind peak"
+  },
+  "wind_peak_width": {
+   "value": 4000.0,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Engineering assumption on jet thickness",
+   "desc": "Gaussian half-width of the jet"
+  },
+  "wind_surface": {
+   "value": 0.0,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Nominal calm surface",
+   "desc": "Surface wind speed"
+  },
+  "wind_azimuth": {
+   "value": 90.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Prevailing westerlies (wind toward east)",
+   "desc": "Direction the wind blows toward"
+  },
+  "wind_gust_sigma": {
+   "value": 0.0,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Nominal runs without turbulence; 4 m/s in dispersions",
+   "desc": "Turbulence intensity below 20 km"
+  },
+  "wind_gust_length": {
+   "value": 500.0,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Dryden-like scale length (MIL-HDBK-1797 order of magnitude)",
+   "desc": "Turbulence correlation length"
+  }
+ },
+ "mission": {
+  "touchdown_target": {
+   "value": 1.5,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Target vertical speed at contact, inside the leg capability",
+   "desc": "Touchdown sink rate target"
+  },
+  "landing_throttle": {
+   "value": 0.85,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Ignite when the single-engine throttle needed to stop at the pad, crediting the drag the plume leaves as the landing law does, reaches 85 percent (and no lower point of the predicted coast would need less): the stage loses 20-30 percent of its mass in the burn, so the throttle the constant-deceleration law asks for falls toward the 57 percent floor by touchdown; with the drag credited the simulated SAOCOM-1A burn starts and ends within a second of the webcast's",
+   "desc": "Landing ignition throttle"
+  },
+  "entry_burn_throttle": {
+   "value": 0.75,
+   "unit": "-",
+   "symbol": "\\tau_{eb}",
+   "confidence": "assumed",
+   "source": "Engineering assumption; not published",
+   "desc": "Throttle setting during the three-engine entry burn"
+  },
+  "throttle_maxq": {
+   "value": 0.72,
+   "unit": "-",
+   "symbol": "\\tau_{q}",
+   "confidence": "estimated",
+   "source": "Audible/visual throttle bucket in webcasts",
+   "desc": "Throttle setting during the max-Q bucket"
+  },
+  "pitch_hold": {
+   "value": 6.0,
+   "unit": "s",
+   "confidence": "estimated",
+   "source": "Vertical rise until the tower is cleared (webcasts)",
+   "desc": "Vertical rise before the kick"
+  },
+  "pitch_kick": {
+   "value": 0.65,
+   "unit": "deg",
+   "symbol": "\\theta_{kick}",
+   "confidence": "assumed",
+   "source": "Default gravity-turn kick; every mission with telemetry carries its own kick, fitted in the Project 2 6-DOF simulator to its webcast MECO altitude (missions.json), and the droneship reference its kick fitted to the archive's mean droneship MECO altitude",
+   "desc": "Pitch kick magnitude initiating the gravity turn"
+  },
+  "sep_delay": {
+   "value": 3.0,
+   "unit": "s",
+   "confidence": "estimated",
+   "source": "MECO to separation about 3 s on RTLS webcasts",
+   "desc": "MECO to stage separation"
+  },
+  "pitch_kick_decay": {
+   "value": 10.0,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "Shapes the transition from the kick to the zero-incidence gravity turn",
+   "desc": "Pitch kick decay time"
+  },
+  "fin_deploy_delay": {
+   "value": 5.0,
+   "unit": "s",
+   "confidence": "estimated",
+   "source": "Grid fins deploy shortly after separation (webcasts)",
+   "desc": "Separation to grid fin deployment"
+  },
+  "boostback_elevation": {
+   "value": 10.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Boostback thrust slightly above the local horizontal",
+   "desc": "Boostback thrust elevation"
+  },
+  "aero_tilt_max": {
+   "value": 15.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Incidence limit for aerodynamic steering in descent; 10 deg left the booster 200-300 m off in a 30-40 m/s jet stream (Monte Carlo)",
+   "desc": "Maximum steering incidence"
+  },
+  "aero_steer_gain": {
+   "value": 3.0,
+   "unit": "-",
+   "symbol": "k_{aero}",
+   "confidence": "assumed",
+   "source": "Margin on the lateral acceleration that nulls the predicted miss by ignition; 1.5 left 100 m on CRS-11",
+   "desc": "Gain of the aerodynamic-descent steering law"
+  },
+  "landing_tilt_max": {
+   "value": 25.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Thrust lean limit of the landing burn; sized with the lateral acceleration for divert against upper-level wind drift (Monte Carlo)",
+   "desc": "Maximum landing-burn thrust tilt"
+  },
+  "landing_switch_height": {
+   "value": 4500.0,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Below this the dynamic pressure no longer cancels the thrust lean (normal force of body and fins); the terminal law takes over",
+   "desc": "Height at which the landing burn changes from retrograde to pad targeting"
+  },
+  "landing_blend_height": {
+   "value": 1000.0,
+   "unit": "m",
+   "symbol": "\\Delta h_{blend}",
+   "confidence": "assumed",
+   "source": "Chosen so the thrust direction turns at a few deg/s from retrograde to the terminal law (no step at the hand-over)",
+   "desc": "Height band over which the landing burn blends from retrograde to the terminal steering law"
+  },
+  "landing_lateral_accel": {
+   "value": 5.0,
+   "unit": "m/s^2",
+   "confidence": "assumed",
+   "source": "Lateral acceleration budget of the landing burn's stopping-distance law; 3 m/s^2 could not remove a 300 m wind drift in the burn (Monte Carlo)",
+   "desc": "Lateral acceleration budget of the landing divert"
+  },
+  "landing_lateral_speed": {
+   "value": 80.0,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Cap only: the stopping-distance law sqrt(2 x 0.6 a d) governs; drone-ship approaches arrive with tens of m/s",
+   "desc": "Maximum lateral divert speed in the landing burn"
+  },
+  "deck_halfwidth": {
+   "value": 26.0,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Autonomous spaceport drone ship deck about 91 m by 52 m (300 by 170 ft barges); half the shorter side, taken as a circle about the target",
+   "desc": "Drone-ship deck half-width: a touchdown with a footpad beyond it is lost"
+  }
+ },
+ "navigation": {
+  "imu_rate": {
+   "value": 200.0,
+   "unit": "Hz",
+   "symbol": "f_{IMU}",
+   "confidence": "assumed",
+   "source": "Typical launch vehicle navigation rate",
+   "desc": "IMU sampling / navigation update rate"
+  },
+  "gnss_rate": {
+   "value": 10.0,
+   "unit": "Hz",
+   "symbol": "f_{GNSS}",
+   "confidence": "assumed",
+   "source": "Typical GNSS receiver output rate",
+   "desc": "GNSS measurement update rate"
+  },
+  "accel_bias": {
+   "value": 0.0003,
+   "unit": "g",
+   "confidence": "estimated",
+   "source": "LN-200S data sheet: 300 micro-g",
+   "desc": "Accelerometer turn-on bias (1 sigma)"
+  },
+  "accel_vrw": {
+   "value": 0.03,
+   "unit": "m/s/sqrt(h)",
+   "confidence": "estimated",
+   "source": "LN-200S: 50 micro-g/sqrt(Hz)",
+   "desc": "Velocity random walk"
+  },
+  "gyro_bias": {
+   "value": 1.0,
+   "unit": "deg/h",
+   "confidence": "estimated",
+   "source": "LN-200S class FOG IMU (thesis citing the Falcon 9 IMU; low confidence)",
+   "desc": "Gyro turn-on bias (1 sigma)"
+  },
+  "gyro_arw": {
+   "value": 0.07,
+   "unit": "deg/sqrt(h)",
+   "confidence": "estimated",
+   "source": "LN-200S data sheet",
+   "desc": "Gyro angle random walk"
+  },
+  "gnss_pos_sigma": {
+   "value": 1.5,
+   "unit": "m",
+   "symbol": "\\sigma_{GNSS}",
+   "confidence": "assumed",
+   "source": "Single-frequency differential GNSS class",
+   "desc": "GNSS position measurement noise"
+  },
+  "gnss_vel_sigma": {
+   "value": 0.05,
+   "unit": "m/s",
+   "symbol": "\\sigma_{v,GNSS}",
+   "confidence": "assumed",
+   "source": "Carrier-phase derived velocity",
+   "desc": "GNSS velocity measurement noise"
+  },
+  "radar_alt_sigma": {
+   "value": 0.1,
+   "unit": "m",
+   "symbol": "\\sigma_{ralt}",
+   "confidence": "assumed",
+   "source": "Radar altimeter class assumption",
+   "desc": "Radar altimeter measurement noise"
+  },
+  "radar_alt_range": {
+   "value": 5000.0,
+   "unit": "m",
+   "symbol": "h_{ralt}",
+   "confidence": "assumed",
+   "source": "Radar altimeter not confirmed on Falcon 9 (no official source); 5 km assumed for the trade study",
+   "desc": "Altitude at which radar altimeter is acquired"
+  },
+  "gnss_vert_factor": {
+   "value": 1.9,
+   "unit": "-",
+   "symbol": "k_{V}",
+   "confidence": "assumed",
+   "source": "Typical VDOP/HDOP ratio for a satellite geometry seen from above",
+   "desc": "Vertical GNSS error relative to horizontal. Satellites are only ever above the receiver, so the vertical channel is the weak one. This matters because the landing burn is triggered on altitude"
+  },
+  "radar_alt_bias": {
+   "value": 0.3,
+   "unit": "m",
+   "symbol": "\\sigma_{b,ralt}",
+   "confidence": "assumed",
+   "source": "Engineering assumption on installation and calibration of a landing radar; no public value for this vehicle",
+   "desc": "Radar altimeter bias (1 sigma): each unit draws its bias from it and the filter takes it as its prior"
+  },
+  "radar_alt_rate": {
+   "value": 20.0,
+   "unit": "Hz",
+   "confidence": "assumed",
+   "source": "Module 3 representative project rate",
+   "desc": "Radar altimeter update rate"
+  },
+  "gyro_bias_instability": {
+   "value": 0.1,
+   "unit": "deg/h",
+   "confidence": "estimated",
+   "source": "LN-200S class",
+   "desc": "Gyro in-run bias instability"
+  },
+  "gyro_scale_factor": {
+   "value": 0.0001,
+   "unit": "-",
+   "confidence": "estimated",
+   "source": "LN-200S data sheet: 100 ppm",
+   "desc": "Gyro scale factor error (1 sigma)"
+  },
+  "accel_bias_instability": {
+   "value": 5e-05,
+   "unit": "g",
+   "confidence": "estimated",
+   "source": "LN-200S class",
+   "desc": "Accelerometer in-run bias instability"
+  },
+  "accel_scale_factor": {
+   "value": 0.0003,
+   "unit": "-",
+   "confidence": "estimated",
+   "source": "LN-200S data sheet: 300 ppm",
+   "desc": "Accelerometer scale factor error (1 sigma)"
+  },
+  "imu_misalignment": {
+   "value": 0.0001,
+   "unit": "rad",
+   "confidence": "assumed",
+   "source": "Mounting / non-orthogonality after calibration",
+   "desc": "IMU axis misalignment (1 sigma)"
+  },
+  "bias_correlation_time": {
+   "value": 3600.0,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "First-order Gauss-Markov bias model",
+   "desc": "In-run bias correlation time"
+  },
+  "gnss_latency": {
+   "value": 0.05,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "Receiver solution latency",
+   "desc": "GNSS measurement latency"
+  },
+  "gnss_corr_sigma": {
+   "value": 0.8,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Ionosphere/multipath slowly varying error",
+   "desc": "Correlated GNSS position error (1 sigma)"
+  },
+  "gnss_corr_time": {
+   "value": 300.0,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "Typical correlated-error time constant",
+   "desc": "Correlated GNSS error time constant"
+  },
+  "radar_alt_scale": {
+   "value": 0.002,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Range-proportional radar altimeter error",
+   "desc": "Radar altimeter scale error"
+  },
+  "requirement_asds": {
+   "value": 10.0,
+   "unit": "m",
+   "confidence": "known",
+   "source": "Blackmore (SpaceX), NAE Frontiers 2016: 99 percent within 10 m on the drone ship",
+   "desc": "Landing accuracy requirement, drone ship (99 percent)"
+  },
+  "requirement_lz": {
+   "value": 30.0,
+   "unit": "m",
+   "confidence": "known",
+   "source": "Blackmore (SpaceX), NAE Frontiers 2016: 30 m at the Cape",
+   "desc": "Landing accuracy requirement, land (99 percent)"
+  },
+  "gyro_quantum": {
+   "value": 1.9e-06,
+   "unit": "rad",
+   "confidence": "estimated",
+   "source": "LN-200S class angle pulse weight",
+   "desc": "Gyro angle quantisation"
+  },
+  "accel_quantum": {
+   "value": 0.0001,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Velocity pulse weight",
+   "desc": "Accelerometer velocity quantisation"
+  },
+  "gyro_range": {
+   "value": 1000.0,
+   "unit": "deg/s",
+   "confidence": "estimated",
+   "source": "LN-200S class",
+   "desc": "Gyro input range"
+  },
+  "accel_range": {
+   "value": 40.0,
+   "unit": "g",
+   "confidence": "estimated",
+   "source": "LN-200S class",
+   "desc": "Accelerometer input range"
+  },
+  "radar_beam_halfangle": {
+   "value": 25.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Wide-beam altimeter antenna",
+   "desc": "Radar altimeter usable tilt"
+  },
+  "init_pos_sigma": {
+   "value": 0.5,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Surveyed pad position after pre-launch alignment",
+   "desc": "Initial position uncertainty (before pad alignment)"
+  },
+  "init_vel_sigma": {
+   "value": 0.05,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Vehicle at rest on the pad",
+   "desc": "Initial velocity uncertainty"
+  },
+  "init_tilt_sigma": {
+   "value": 0.5,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Coarse levelling before fine alignment",
+   "desc": "Initial tilt uncertainty"
+  },
+  "init_azimuth_sigma": {
+   "value": 0.1,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "External azimuth reference: launch-mount clocking (Module 5: optical/external alignment)",
+   "desc": "Initial azimuth uncertainty"
+  },
+  "cov_rate": {
+   "value": 50.0,
+   "unit": "Hz",
+   "confidence": "assumed",
+   "source": "Covariance propagated at the control rate",
+   "desc": "Filter covariance propagation rate"
+  },
+  "align_time": {
+   "value": 180.0,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "Fine alignment on the pad before liftoff",
+   "desc": "Pad alignment duration"
+  },
+  "pad_survey_sigma": {
+   "value": 0.1,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Pad survey of the launch mount plus the stack's geometry to the IMU; drawn once per flight, applied as one fix at the start of the alignment",
+   "desc": "Surveyed IMU position on the pad (1 sigma per axis)"
+  },
+  "zupt_sigma": {
+   "value": 0.005,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Allowance for the sway of the stack in wind on the pad (the simulated pad is still)",
+   "desc": "Zero-velocity update noise on the pad"
+  },
+  "gate_probability": {
+   "value": 0.9999,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Chi-square innovation gate; at 10 Hz GNSS a consistent filter rejects one fix in about 17 minutes",
+   "desc": "Innovation gate probability"
+  },
+  "rescue_time": {
+   "value": 1.0,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "A sensor rejected without a break for this long means the filter has lost consistency rather than that the sensor failed; the injected sensor faults test the opposite case",
+   "desc": "Rejection time before the covariance rescue"
+  }
+ },
+ "structures": {
+  "youngs_modulus": {
+   "value": 78.0,
+   "unit": "GPa",
+   "symbol": "E",
+   "confidence": "assumed",
+   "source": "Al-Li 2195 class alloy",
+   "desc": "Tank wall Young's modulus"
+  },
+  "density_struct": {
+   "value": 2700.0,
+   "unit": "kg/m^3",
+   "symbol": "\\rho_s",
+   "confidence": "assumed",
+   "source": "Aluminium-lithium alloy density",
+   "desc": "Structural material density"
+  },
+  "sigma_yield": {
+   "value": 270.0,
+   "unit": "MPa",
+   "symbol": "\\sigma_y",
+   "confidence": "assumed",
+   "source": "Al-Li 2195 class alloy; the guide confirms aluminium-lithium skin with aluminium domes, but not the temper",
+   "desc": "Tank wall material yield strength"
+  },
+  "skin_thickness": {
+   "value": 0.0048,
+   "unit": "m",
+   "symbol": "t_{skin}",
+   "confidence": "assumed",
+   "source": "Wall thickness not public; 4.8 mm Al-Li 2195 equivalent (TP1)",
+   "desc": "Effective tank wall thickness"
+  },
+  "tank_pressure": {
+   "value": 0.3,
+   "unit": "MPa",
+   "symbol": "p_{tank}",
+   "confidence": "estimated",
+   "source": "'A few tens of psi' (Space Access Society); 2.5-4 bar estimated",
+   "desc": "Tank ullage pressure"
+  },
+  "qalpha_limit": {
+   "value": 200000.0,
+   "unit": "Pa-deg",
+   "symbol": "(q\\alpha)_{lim}",
+   "confidence": "assumed",
+   "source": "Typical LV structural placard",
+   "desc": "Aerodynamic load indicator limit"
+  },
+  "axial_limit": {
+   "value": 6.0,
+   "unit": "-",
+   "symbol": "n_{x,lim}",
+   "confidence": "assumed",
+   "source": "Typical LV axial load factor placard",
+   "desc": "Maximum axial load factor"
+  },
+  "fos": {
+   "value": 1.25,
+   "unit": "-",
+   "symbol": "FOS",
+   "confidence": "assumed",
+   "source": "Typical LV factor of safety on yield",
+   "desc": "Factor of safety"
+  },
+  "slosh_damping": {
+   "value": 0.02,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Ring-baffled tanks 1-5 percent (NASA SP-106 fig. 4.2); SLS core-stage LOX analysed at 2.5 percent (NASA 20140008731); smooth walls give 0.01-0.04 percent",
+   "desc": "Slosh damping ratio"
+  },
+  "bending_damping": {
+   "value": 0.01,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Launch vehicle structural damping 0.5-2 percent (NASA SP-8036 practice)",
+   "desc": "First bending mode damping ratio"
+  },
+  "ei_factor_engine_section": {
+   "value": 3.0,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Octaweb and thrust structure stiffer than the barrel",
+   "desc": "Bending stiffness factor of the engine section"
+  },
+  "ei_factor_interstage": {
+   "value": 0.8,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Composite interstage, honeycomb sandwich",
+   "desc": "Bending stiffness factor of the interstage"
+  },
+  "ei_factor_fairing": {
+   "value": 0.5,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Composite fairing and payload adapter",
+   "desc": "Bending stiffness factor above stage 2"
+  }
+ },
+ "control": {
+  "tvc_tau": {
+   "value": 0.05,
+   "unit": "s",
+   "symbol": "\\tau_{TVC}",
+   "confidence": "assumed",
+   "source": "Engineering assumption; no public value exists",
+   "desc": "TVC actuator first-order time constant. Sets the phase lag the attitude loop must tolerate"
+  },
+  "gridfin_rate_max": {
+   "value": 20.0,
+   "unit": "deg/s",
+   "confidence": "assumed",
+   "source": "Not public; closed-loop hydraulics (Musk, SFN 2017)",
+   "desc": "Grid fin rate limit"
+  },
+  "gridfin_tau": {
+   "value": 0.12,
+   "unit": "s",
+   "symbol": "\\tau_{fin}",
+   "confidence": "assumed",
+   "source": "Engineering assumption; no public value exists",
+   "desc": "Grid fin actuator first-order time constant"
+  },
+  "tau_rate": {
+   "value": 0.2,
+   "unit": "s",
+   "symbol": "\\tau_{rate}",
+   "confidence": "assumed",
+   "source": "Baseline rate loop (5 rad/s); with the bending filter the loop is rescheduled below the filter corner",
+   "desc": "Inner rate-loop time constant. A rate loop faster than a few times the actuator lag turns the effector into a bang-bang element and the attitude limit-cycles"
+  },
+  "tau_att": {
+   "value": 0.8,
+   "unit": "s",
+   "symbol": "\\tau_{att}",
+   "confidence": "assumed",
+   "source": "Baseline attitude loop; bandwidth above the ascent aerodynamic divergence rate (~0.9 rad/s at max-Q)",
+   "desc": "Outer attitude-loop time constant"
+  },
+  "slew_rate_max": {
+   "value": 15.0,
+   "unit": "deg/s",
+   "confidence": "assumed",
+   "source": "Flip manoeuvre rate limit",
+   "desc": "Commanded body-rate limit"
+  },
+  "tau_att_rcs": {
+   "value": 3.0,
+   "unit": "s",
+   "confidence": "assumed",
+   "source": "Cold-gas attitude hold is slow; avoids chattering the thrusters",
+   "desc": "Attitude time constant on RCS alone"
+  },
+  "rcs_deadband": {
+   "value": 1.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Cold-gas attitude hold deadband (typical 0.5-2 deg)",
+   "desc": "RCS attitude deadband in coast"
+  },
+  "rcs_rate_deadband": {
+   "value": 0.2,
+   "unit": "deg/s",
+   "confidence": "assumed",
+   "source": "Engineering assumption",
+   "desc": "RCS rate deadband in coast"
+  },
+  "bending_corner_ratio": {
+   "value": 0.5,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Scan of corner/rate ratios on the full-stack ascent with bending and navigation in the loop (see report)",
+   "desc": "Bending low-pass corner / first bending frequency"
+  },
+  "bending_rate_ratio": {
+   "value": 2.0,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Same scan: rate-loop crossover a factor of two below the filter corner",
+   "desc": "Filter corner x rate time constant"
+  }
+ },
+ "legs": {
+  "pad_radius": {
+   "value": 9.0,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "18 m deployed span (SpaceX via SFN 2014)",
+   "desc": "Footpad ring radius"
+  },
+  "upper_attach": {
+   "value": 4.6,
+   "unit": "m",
+   "symbol": "h_A",
+   "confidence": "estimated",
+   "source": "Photogrammetry of deployed-leg imagery; no dimensioned drawing is public",
+   "desc": "Height above the engine plane at which the main telescoping strut attaches to the stage"
+  },
+  "hinge_height": {
+   "value": 0.9,
+   "unit": "m",
+   "symbol": "h_H",
+   "confidence": "estimated",
+   "source": "Photogrammetry of deployed-leg imagery; no dimensioned drawing is public",
+   "desc": "Height of the lower leg hinge above the engine plane"
+  },
+  "count": {
+   "value": 4,
+   "unit": "-",
+   "symbol": "n_{leg}",
+   "confidence": "known",
+   "source": "SpaceX Falcon Payload User's Guide, 2025-05-09",
+   "desc": "Number of landing legs"
+  },
+  "crush_stroke": {
+   "value": 0.55,
+   "unit": "m",
+   "symbol": "s_{c}",
+   "confidence": "assumed",
+   "source": "Engineering assumption; no public value exists",
+   "desc": "Usable crush-core stroke along the main strut. The core is a replaceable aluminium honeycomb cartridge inside the telescoping strut"
+  },
+  "pad_station": {
+   "value": -0.6,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Pads below the nozzle exit plane, from imagery",
+   "desc": "Footpad station when deployed"
+  },
+  "crush_force": {
+   "value": 250000.0,
+   "unit": "N",
+   "confidence": "assumed",
+   "source": "Sized so four cores absorb a 6 m/s touchdown of the empty stage within the stroke",
+   "desc": "Crush-core plateau force per leg"
+  },
+  "ground_stiffness": {
+   "value": 50000000.0,
+   "unit": "N/m",
+   "confidence": "assumed",
+   "source": "Penalty stiffness of pad on steel deck",
+   "desc": "Contact stiffness"
+  },
+  "ground_damping": {
+   "value": 200000.0,
+   "unit": "N s/m",
+   "confidence": "assumed",
+   "source": "Penalty damping",
+   "desc": "Contact damping"
+  },
+  "friction": {
+   "value": 0.6,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Steel pad on painted steel deck",
+   "desc": "Pad friction coefficient"
+  },
+  "phase": {
+   "value": 0.0,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Legs between the fins",
+   "desc": "Azimuth of leg 1"
+  },
+  "deploy_height": {
+   "value": 400.0,
+   "unit": "m",
+   "confidence": "estimated",
+   "source": "Legs deploy 5-10 s before touchdown (webcasts)",
+   "desc": "Leg deployment altitude"
+  }
+ },
+ "simulation": {
+  "rate_dynamics": {
+   "value": 200.0,
+   "unit": "Hz",
+   "confidence": "assumed",
+   "source": "Module 3 representative project rate; equals the IMU rate",
+   "desc": "Dynamics integration rate"
+  },
+  "rate_control": {
+   "value": 50.0,
+   "unit": "Hz",
+   "confidence": "assumed",
+   "source": "Module 3 representative project rate",
+   "desc": "Attitude control and actuator command rate"
+  },
+  "rate_guidance": {
+   "value": 5.0,
+   "unit": "Hz",
+   "confidence": "assumed",
+   "source": "Module 3 representative project rate",
+   "desc": "Flight mode and guidance update rate"
+  }
+ },
+ "dispersions": {
+  "dry_mass": {
+   "value": 0.01,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Spread of published and inferred Block 5 dry masses (TP1 ledger) is several percent; 1 percent for one known booster",
+   "desc": "Stage-1 dry mass (1 sigma, fraction)"
+  },
+  "propellant_load": {
+   "value": 0.003,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Loading accuracy of densified propellant; engineering assumption",
+   "desc": "Loaded propellant (1 sigma, fraction)"
+  },
+  "isp": {
+   "value": 0.003,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Engine-to-engine spread of a mature engine; engineering assumption",
+   "desc": "Vacuum specific impulse (1 sigma, fraction)"
+  },
+  "engine_thrust": {
+   "value": 0.01,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Engine acceptance-test spread; engineering assumption",
+   "desc": "Thrust of each engine (1 sigma, fraction, independent)"
+  },
+  "engine_misalignment": {
+   "value": 0.1,
+   "unit": "deg",
+   "confidence": "assumed",
+   "source": "Typical launch-vehicle thrust-vector alignment tolerance",
+   "desc": "Thrust misalignment of each engine (1 sigma per axis)"
+  },
+  "axial_force": {
+   "value": 0.05,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Agreement of the strip/correlation build-up with the TP1 Euler CFD and the Saturn data it is shaped on",
+   "desc": "Body axial force (1 sigma, fraction)"
+  },
+  "normal_force": {
+   "value": 0.075,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Jorgensen-method scatter against wind-tunnel data (TR R-474)",
+   "desc": "Body normal force (1 sigma, fraction)"
+  },
+  "centre_of_pressure": {
+   "value": 0.2,
+   "unit": "cal",
+   "confidence": "assumed",
+   "source": "Same; the ascent stack is statically unstable, so this sets the control demand",
+   "desc": "Centre of pressure (1 sigma, calibres)"
+  },
+  "gridfin_force": {
+   "value": 0.05,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Spread between the TP1 cascade solves and the published grid-fin data",
+   "desc": "Grid fin force (1 sigma, fraction)"
+  },
+  "retro_drag": {
+   "value": 0.06,
+   "unit": "-",
+   "confidence": "estimated",
+   "source": "Between-flight spread of the factor on the four Block 3/4 descents (one independent value per flight: successive samples within a flight are correlated at 0.95), about 0.05; the leave-one-out prediction error of a flight's factor from the others is of the same order",
+   "desc": "Engine-first drag factor (1 sigma, absolute)"
+  },
+  "density": {
+   "value": 0.03,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Day-to-day density variation below 30 km is a few percent (Range Reference Atmosphere practice)",
+   "desc": "Atmospheric density (1 sigma, fraction, whole profile)"
+  },
+  "bending_stiffness": {
+   "value": 0.1,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Pre-test structural models predict first-mode frequencies to 5-10 percent (Ares I-X modal test, NASA TM-2010-216182)",
+   "desc": "Shell bending stiffness EI (1 sigma, fraction): 5 percent in frequency"
+  },
+  "slosh_damping": {
+   "value": 0.4,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Baffled-tank damping varies with amplitude by a factor of about two (Yang 2017; Miles-equation spread)",
+   "desc": "Slosh damping (1 sigma of its logarithm)"
+  },
+  "mass_knowledge": {
+   "value": 0.01,
+   "unit": "-",
+   "confidence": "assumed",
+   "source": "Flow integration and gauging; engineering assumption",
+   "desc": "On-board propellant estimate (1 sigma, fraction)"
+  },
+  "wind_peak_max": {
+   "value": 40.0,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Launch-commit wind limits of the order of 40 m/s aloft",
+   "desc": "Upper bound of the jet-stream peak (uniform draw, any azimuth)"
+  },
+  "gust_sigma_max": {
+   "value": 4.0,
+   "unit": "m/s",
+   "confidence": "assumed",
+   "source": "Low-altitude gusts accepted for a recovery attempt",
+   "desc": "Upper bound of the gust intensity (uniform draw)"
+  },
+  "deck_heave_max": {
+   "value": 1.5,
+   "unit": "m",
+   "confidence": "assumed",
+   "source": "Sea states SpaceX accepts for recovery",
+   "desc": "Upper bound of the droneship heave amplitude (uniform draw, 8 s period)"
+  }
+ }
+}
