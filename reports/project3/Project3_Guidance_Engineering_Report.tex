@@ -90,15 +90,15 @@ the horizontal-speed limit. In higher gravity the estimated foot clearance
 was about 1.14~m too high shortly before contact (Table~\ref{tab:verticaltrial}).
 These fractions describe the four tested conditions.
 
-\paragraph{Next work for Team A.} Reproduce one nominal flight using the
-repository README. For sea recovery, compare horizontal speed at five
-seconds, two seconds and first contact. For higher gravity, trace estimated
-and actual foot clearance backward from contact. Use the solver results in
-Table~\ref{tab:conicflight} to explain why faster planning alone did not
-recover the short flight. The team work plan in \code{simulator/PROJECT3_TODO.md}
-identifies the starting data and a first deliverable for each contributor.
-Before submission, confirm the four author names and prepare the required
-12--15 minute presentation and Q\&A.
+\paragraph{Remaining limitations and further work.} Offshore recovery
+continues to present a horizontal-contact-speed challenge, while the
+higher-gravity case shows a substantial error in estimated foot clearance
+shortly before contact. The short-deadline planner comparison also leaves an
+important qualification question: although LCvx improved plan availability
+and coincided with lower contact speeds, the two closed-loop trajectories
+diverged as different commands were accepted. Further matched, multi-seed
+studies would help separate the effects of planner timing, feasible-plan
+availability, navigation error and vehicle response.
 
 \tableofcontents
 \clearpage\pagenumbering{arabic}
@@ -1162,24 +1162,71 @@ $10\,(350000/35000)^2=1000$~m$^2$/s$^3$. With a 5~s offline budget SLSQP
 attained this bound and passed the original constraints. This case has a
 strict relaxation gap even allowing unlimited computation time.
 
-\begin{table}[!htb]\centering\small
-\caption{Matched 6-DOF flights at seed~0 and the original 20~ms budget.
-Both backends received the recorded flight's landing-entry state and
-navigation input. Down is deck-relative downward speed at first contact.}
+\begin{table}[!htb]\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Matched 6-DOF short-deadline flights at seed~0 and the original
+20~ms full-guidance-call criterion. Both backends received the same recorded
+landing-entry state and navigation input. Contact speeds and horizontal
+miss are measured at first contact.}
 \label{tab:conicflight}
-\begin{tabular}{@{}llrrrrl@{}}\toprule
-Case & Backend & Plans accepted & Miss (m) & Horiz. (m/s) & Down (m/s) & Settling\\\midrule
-ASDS & SLSQP & 126/126 & 4.78 & 2.25 & 0.32 & Settled\\
-ASDS & LCVX & 126/126 & 4.78 & 2.25 & 0.32 & Settled\\
-Short & SLSQP & 16/121 & 9.03 & 2.82 & 20.17 & Tipped\\
-Short & LCVX & 45/121 & 6.87 & 2.53 & 13.90 & Unsettled\\
-\bottomrule\end{tabular}\end{table}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrl@{}}\toprule
+Backend & Accepted & Timeouts & Infeasible & Max call (ms) & Horiz. (m/s) & Down (m/s) & Miss (m) & Settling\\\midrule
+SLSQP & 16/121 & 45 & 60 & 40.98 & 2.82 & 20.17 & 9.03 & Tipped\\
+LCvx & 45/121 & 0 & 76 & 6.73 & 2.53 & 13.90 & 6.87 & Unsettled\\
+\bottomrule\end{tabular}}
+\end{table}
 
-On ASDS all 126 replans used the shared analytical solution. The numerical
-backend therefore had no effect on the trajectory. On the short flight SLSQP
-timed out 45 times. LCvx had no timeouts, accepted 45 plans and classified
-76 attempts as infeasible. Both missed the terminal tolerances. These counts
-describe the states visited by each closed loop and the timing of this run.
+\begin{figure}[!htb]\centering
+\includegraphics[width=.94\linewidth]{results/lcvx_comparison/planner_timing_outcomes.pdf}
+\caption{Planner outcomes and maximum complete guidance-call time in the
+matched short-deadline flight (seed~0). The stacked bars classify all 121
+replanning attempts. The right panel shows the maximum complete guidance-call
+time; the dashed line marks the 20~ms criterion.}
+\label{fig:plannertiming}\end{figure}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.94\linewidth]{results/lcvx_comparison/planner_touchdown_performance.pdf}
+\caption{First-contact performance against the terminal acceptance limits.
+The horizontal-speed limit is 1~m/s, the accepted downward-speed range is
+1--2~m/s, and the horizontal position-miss limit is 5~m.}
+\label{fig:plannercontact}\end{figure}
+
+In the separate ASDS reference case, all 126 replans used the shared
+analytical solution, so the numerical backend did not change the trajectory;
+both backends produced the same contact speeds (2.25~m/s horizontal and
+0.32~m/s downward). The short-deadline result is more discriminating. LCvx
+accepted 45 of 121 attempts (37.2\%), compared with 16 of 121 (13.2\%) for
+SLSQP, and eliminated planner-attempt timeouts (0 versus 45). The maximum
+measured complete guidance-call time fell from 40.98 to 6.73~ms, a reduction
+of 83.6\%. However, LCvx classified more attempts as infeasible (76 versus
+60): 69 were rejected by the common velocity-moment reachability precheck
+and seven returned Clarabel's primal-infeasible status. All 60 SLSQP
+infeasible attempts were rejected by the common reachability precheck.
+
+The call-level timing count is distinct from the planner-attempt timeout
+count: 46 of 1,269 complete SLSQP guidance calls exceeded 20~ms, compared
+with zero of 1,276 LCvx calls. These counters describe different events and
+should not be conflated.
+
+Despite the faster calls and larger number of accepted plans, neither flight
+met the contact criteria. Both horizontal contact speeds exceeded the
+1~m/s limit (2.82 and 2.53~m/s), and both downward speeds exceeded the
+2~m/s upper limit (20.17 and 13.90~m/s). The horizontal position misses
+were also above the 5~m limit (9.03 and 6.87~m). LCvx reduced horizontal
+contact speed by 10.2\% and downward speed by 31.1\%, but its touchdown
+remained outside the required limits. SLSQP tipped after contact, while
+LCvx remained unsettled.
+
+The matched comparison supports the conclusion that the faster LCvx backend
+improved plan availability and coincided with lower contact speeds in this
+short-deadline case; it does not isolate computation time as the sole cause.
+Changing the backend also changed which commands were accepted and therefore
+the subsequent closed-loop trajectory. The flight-level timing values are
+host-dependent, and this comparison uses one seed. Figures~\ref{fig:plannertiming}
+and~\ref{fig:plannercontact} summarize the replan outcomes and terminal
+criteria, respectively. The figures can be regenerated from the archived
+JSON using \code{results/lcvx_comparison/plot_planner_comparison.py}.
 
 \clearpage
 \section{Vertical control at first foot contact}
