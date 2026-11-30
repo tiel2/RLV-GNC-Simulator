@@ -1365,12 +1365,57 @@ For the two Project~3 laws these also mark the transition to terminal capture.
 The dotted line and shaded band mark the horizontal and downward contact-speed limits.}
 \label{fig:asdsreview}\end{figure}
 
-At five seconds to contact the reference, ZEM/ZEV and PDG horizontal speeds
-were 3.21, 11.59 and 12.09~m/s. At the scheduled terminal epoch the latter two
-had actual downward speeds of 1.58 and 1.57~m/s. Contact followed 0.094 and
-0.324~s later. Both then fell below the 1--2~m/s acceptance band. Their
-horizontal speeds already exceeded 1~m/s at the scheduled epoch. The two
-errors therefore require separate interpretation.
+Table~\ref{tab:asds_horizontal_contact} quantifies the deck-relative horizontal
+speed during terminal descent at three epochs referenced to each trajectory's
+first-contact time, $t_c$. The metric is the actual CG horizontal speed,
+$v_h=\sqrt{v_E^2+v_N^2}$, where $v_E$ and $v_N$ are the deck-relative east
+and north velocity components. At each precontact epoch, the velocity
+components are linearly interpolated before evaluating this norm.
+The comparison uses the archived baseline trajectories in
+\code{results/recovery_comparison/asds_contact_comparison.csv}.
+
+\begin{table}[!htb]\centering\small
+\caption{Horizontal speeds at 5~s and 2~s before first contact and at first
+contact for the matched ASDS case (seed~0, unlimited nitrogen, baseline settings).}
+\label{tab:asds_horizontal_contact}
+\begin{tabular}{@{}lrrrl@{}}\toprule
+& \multicolumn{3}{c}{Horizontal speed (m/s)} & Horizontal criterion\\
+Guidance & $t_c-5\,\mathrm{s}$ & $t_c-2\,\mathrm{s}$ & $t_c$ & at first contact\\\midrule
+Reference & $3.209^{\dagger}$ & $0.274$ & $0.058$ & Met\\
+ZEM/ZEV & $11.590^{\dagger}$ & $3.543^{\dagger}$ & $2.703^{\dagger}$ & Exceeded\\
+PDG & $12.086^{\dagger}$ & $3.641^{\dagger}$ & $2.250^{\dagger}$ & Exceeded\\
+\bottomrule\end{tabular}
+\par\smallskip
+\begin{minipage}{.96\linewidth}\footnotesize
+$\dagger$ marks a speed greater than 1~m/s, evaluated before rounding.
+Precontact markings describe the braking history; the horizontal touchdown
+criterion is assessed only at $t_c$ and requires $v_h\leq1$~m/s.
+This column does not assess the other landing criteria.
+\end{minipage}
+\end{table}
+
+\clearpage
+All three trajectories exceed 1~m/s at five seconds before first contact.
+The reference trajectory has a horizontal speed of 0.274~m/s at the
+two-second sample and 0.058~m/s at first contact. ZEM/ZEV and PDG remain
+above the threshold at all three sampled epochs, with first-contact
+horizontal speeds of 2.703 and 2.250~m/s. They exceed the horizontal
+touchdown limit by 1.703 and 1.250~m/s, respectively. Both vehicles
+subsequently settle, as reported in Table~\ref{tab:asdsreview}, but
+post-contact settling does not establish compliance with the first-contact
+velocity requirements. These samples quantify residual horizontal motion
+in this matched case; they do not identify its cause or establish monotonic
+deceleration between samples.
+
+The terminal velocity assessment also requires a distinction between the
+prescribed terminal time and physical first contact. At the prescribed
+terminal time, the ZEM/ZEV and PDG trajectories had actual downward speeds
+of 1.58 and 1.57~m/s, respectively. First contact occurred 0.094 and
+0.324~s later, when both downward speeds were below the required
+1--2~m/s band. Their horizontal speeds already exceeded 1~m/s at the
+prescribed terminal time, so the horizontal and vertical velocity errors
+require separate interpretation. Table~\ref{tab:asdsreview} compares these
+baseline results with a later transition to terminal capture.
 
 \begin{table}[!htb]\centering\small
 \caption{ASDS seed~0 with unlimited nitrogen. The late-capture setting uses
@@ -1386,11 +1431,7 @@ PDG & Default & 4.78 & 2.250 & 0.322 & 469.9 & No\\
 PDG & Late & 0.72 & 0.398 & 3.296 & 505.8 & No\\
 \bottomrule\end{tabular}\end{table}
 
-With the later transition, ZEM/ZEV met the downward-speed band and exceeded
-the horizontal limit by 0.189~m/s. PDG met the horizontal-speed limit but
-exceeded the downward-speed ceiling by 1.296~m/s and the 0.5~m vertical
-position tolerance by 0.114~m. Both vehicles settled. Both consumed more
-modeled nitrogen than their default counterparts.
+With the later transition, ZEM/ZEV met the downward-speed band and exceeded the horizontal limit by 0.189~m/s. PDG met the horizontal-speed limit but exceeded the downward-speed ceiling by 1.296~m/s and the 0.5~m vertical position tolerance by 0.114~m. Both vehicles settled. Both consumed more modeled nitrogen than their default counterparts.
 
 \clearpage
 \section{Short-deadline reachability and computation time}\label{sec:deadlinereview}
