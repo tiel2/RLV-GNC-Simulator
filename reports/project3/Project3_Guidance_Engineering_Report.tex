@@ -872,8 +872,9 @@ separate clocks.
 
 
 \begin{table}[!htb]\centering\small
-\caption{Measured host latency and replan outcomes. Maxima cover complete
-guidance calls. The fourth column counts PDG calls exceeding 20~ms.}
+\caption{Measured host latency and replan outcomes from the original
+campaign archived in \code{results/unlimited/flight_metrics.csv}. Maxima
+cover complete guidance calls. The fourth column counts PDG calls exceeding 20~ms.}
 \label{tab:times}
 \begin{tabular}{@{}lrrrr@{}}\toprule
 & \multicolumn{2}{c}{Maximum (ms)} & PDG over budget & Plans accepted\\
@@ -1162,12 +1163,19 @@ $10\,(350000/35000)^2=1000$~m$^2$/s$^3$. With a 5~s offline budget SLSQP
 attained this bound and passed the original constraints. This case has a
 strict relaxation gap even allowing unlimited computation time.
 
+The backend comparison below is a separately timed replay of the original
+campaign inputs. Its SLSQP maximum call time and over-budget count are
+40.98~ms and 46/1,269, while the original campaign in
+Table~\ref{tab:times} recorded 42.90~ms and 45/1,269. The tables retain
+the measurements from their respective archived runs.
+
 \begin{table}[!htb]\centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \caption{Matched 6-DOF short-deadline flights at seed~0 and the original
 20~ms full-guidance-call criterion. Both backends received the same recorded
 landing-entry state and navigation input. Contact speeds and horizontal
-miss are measured at first contact.}
+miss are measured at first contact. Values come from the separate backend
+comparison archived in \code{results/lcvx_comparison/deadline_short.json}.}
 \label{tab:conicflight}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lrrrrrrrrl@{}}\toprule
@@ -1197,9 +1205,10 @@ analytical solution, so the numerical backend did not change the trajectory;
 both backends produced the same contact speeds (2.25~m/s horizontal and
 0.32~m/s downward). The short-deadline result is more discriminating. LCvx
 accepted 45 of 121 attempts (37.2\%), compared with 16 of 121 (13.2\%) for
-SLSQP, and eliminated planner-attempt timeouts (0 versus 45). The maximum
-measured complete guidance-call time fell from 40.98 to 6.73~ms, a reduction
-of 83.6\%. However, LCvx classified more attempts as infeasible (76 versus
+SLSQP, with zero observed planner-attempt timeouts versus 45. In this
+archived pair, the maximum measured complete guidance-call time was
+40.98~ms for SLSQP and 6.73~ms for LCvx, an observed reduction of
+83.6\%. However, LCvx classified more attempts as infeasible (76 versus
 60): 69 were rejected by the common velocity-moment reachability precheck
 and seven returned Clarabel's primal-infeasible status. All 60 SLSQP
 infeasible attempts were rejected by the common reachability precheck.
@@ -1223,7 +1232,13 @@ improved plan availability and coincided with lower contact speeds in this
 short-deadline case; it does not isolate computation time as the sole cause.
 Changing the backend also changed which commands were accepted and therefore
 the subsequent closed-loop trajectory. The flight-level timing values are
-host-dependent, and this comparison uses one seed. Figures~\ref{fig:plannertiming}
+host-dependent, and this comparison uses one seed. Repeated timings and
+paired multi-seed flights are needed to assess variability. Replaying the
+same frozen replan inputs through both backends would separate solver
+behavior from the different states visited in closed loop. The simulator
+keeps plant time fixed during a solve, so this experiment measures the
+effect of time-budget-based plan selection without modeling physical
+sensing-to-actuation delay. Figures~\ref{fig:plannertiming}
 and~\ref{fig:plannercontact} summarize the replan outcomes and terminal
 criteria, respectively. The figures can be regenerated from the archived
 JSON using \code{results/lcvx_comparison/plot_planner_comparison.py}.

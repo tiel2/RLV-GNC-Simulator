@@ -37,6 +37,14 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python \
 
 Both planners use a fixed final time, 80 intervals and a sum-of-squared-acceleration objective. Both check the original thrust constraints after solving. In the 3-DOF CSV, trial 0 is an offline solution with a 5 s budget. Trials 1–10 measure planner command calls with a 20 ms budget, alternating the order of the planners. Both 6-DOF cases used seed 0 and unlimited nitrogen. The comparison checked the recorded landing-entry state and navigation inputs. Timings depend on host load. The measurements used Clarabel 0.11.1, SciPy 1.18.1 and NumPy 2.5.5. [Point-mass benchmark](lcvx_comparison/bench.csv) · [Offshore recovery](lcvx_comparison/asds_ref.json) · [Shortened deadline](lcvx_comparison/deadline_short.json)
 
+The backend-comparison timings are from a separate replay of the original
+campaign inputs. The SLSQP maximum full-call time and over-budget count in
+`lcvx_comparison/deadline_short.json` are 40.98 ms and 46/1,269, while
+`unlimited/flight_metrics.csv` records 42.90 ms and 45/1,269 for the original
+campaign. Each report table retains its own run's measurements. The 83.6%
+reduction in maximum call time describes the archived backend-comparison
+pair. Repeated runs can change timings and which plans are accepted.
+
 The report's planner comparison figures are generated from the archived
 `lcvx_comparison/deadline_short.json` record; no flight rerun is required.
 From the `simulator/` directory, run:
@@ -48,7 +56,16 @@ From the `simulator/` directory, run:
 The command follows the Linux environment used by the project's existing run
 and reproduction instructions. The plotting script itself uses portable
 Python and Matplotlib. It writes PDF figures for the report and PNG previews
-beside the archived JSON. Matplotlib is included in the project requirements.
+beside the archived JSON. Use `--input ../reports/project3/results/lcvx_comparison/asds_ref.json`
+with a path relative to the current directory, and `--output-dir PATH`,
+to plot another paired flight record in a separate directory. Titles, attempt
+counts and axis ranges follow the selected records and include the acceptance
+limits. The figures use a 7.16-inch two-column layout, 9-point serif type,
+grayscale hatching and dashed acceptance limits. PDF output embeds TrueType
+fonts, and PNG previews use 600 dpi. Times New Roman is preferred, with
+Liberation Serif and DejaVu Serif as fallbacks. These choices follow the
+[IEEE graphics guidance](https://conferences.ieeeauthorcenter.ieee.org/write-your-paper/improve-your-graphics/).
+Matplotlib is included in the project requirements.
 
 Run these commands from `simulator/` to reproduce the comparison in a fresh results directory.
 
