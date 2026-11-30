@@ -64,7 +64,11 @@ Project~3 asks whether a reusable first stage can reach a specified touchdown
 position and velocity using its onboard navigation estimate. ZEM/ZEV corrects
 predicted position and velocity errors on each control tick. Powered descent
 guidance (PDG) plans a sequence of thrust commands subject to engine limits.
-Both methods pass the nominal SAOCOM-1A flight.
+Both methods pass both reference problems: the idealized 3-DOF nominal
+benchmark and the 6-DOF nominal SAOCOM-1A flight using the Project~2
+navigation filter. Here ``idealized'' means the point-mass benchmark with
+known state, constant mass and gravity, and no aerodynamic or actuator
+dynamics; it does not denote a separate perfect-navigation flight campaign.
 
 \paragraph{Completed.} Both guidance methods, the Project~2 navigation
 interface and the required plots and metrics are implemented. The 28
@@ -79,7 +83,11 @@ nitrogen, ZEM/ZEV passed all checks in 11 of 22 flights and PDG in 12 of 22.
 Of the 21 failures, 19 vehicles settled but missed one or both first-contact
 speed limits. The other two tipped in the shortened-deadline case. The
 accepted horizontal speed is at most 1~m/s and the downward speed is
-1--2~m/s. Chapter~\ref{ch:results} identifies the cases and seeds.
+1--2~m/s. Excluding the three nominal entries leaves 19 configured
+conditions: ZEM/ZEV passes 8 and PDG passes 9. These counts include repeated
+physical conditions across suites. Chapter~\ref{ch:results} defines every
+scenario and lists each failed assessment check. The scenario interpretations
+separate measured failures from mechanisms that still require isolation.
 
 \paragraph{Latest experiment.} First-foot contact prediction is an optional
 vertical control mode. On four conditions at seed~0, comparing both laws
@@ -90,8 +98,7 @@ the horizontal-speed limit. In higher gravity the estimated foot clearance
 was about 1.14~m too high shortly before contact (Table~\ref{tab:verticaltrial}).
 These fractions describe the four tested conditions.
 
-\paragraph{Remaining limitations and further work.} Offshore recovery
-continues to present a horizontal-contact-speed challenge, while the
+\paragraph{Remaining limitations and further work.} Sea-recovery contact speeds remain outside the limits. The
 higher-gravity case shows a substantial error in estimated foot clearance
 shortly before contact. The short-deadline planner comparison also leaves an
 important qualification question: although LCvx improved plan availability
@@ -698,6 +705,11 @@ Leg crush work versus kinetic energy, relative
 \end{tabularx}\end{table}
 \section{Three-degree-of-freedom benchmark}
 
+The idealized reference uses known states, constant mass and gravity,
+and no drag, sensor error or attitude/actuator dynamics. Both laws pass
+nominal, including constraints and timing. Full flights retain vehicle
+dynamics and estimated-state feedback.
+
 The nominal case starts at $(100,-60,1000)\unit{m}$ with velocity
 $(-1,2,-50)\unit{m/s}$ in target ENU. The mass is 35,000~kg, gravity
 is $-9.80665\unit{m/s^2}$ along the up axis, the maximum thrust acceleration
@@ -723,18 +735,143 @@ The endpoint check rejected the 1~s horizon. No trajectory was returned, so endp
 \end{tabularx}
 \end{table}
 
-The initial-state suite varies horizontal position by $(\pm50,\mp30)$~m,
-height by $\pm100$~m, horizontal velocity by $(\pm5,\mp3)$~m/s and vertical
-velocity by $\pm5$~m/s. It includes separate and combined perturbations.
 The 28 point-mass rows in \code{results/unlimited/point_mass.csv} include six baseline jobs and
 11 matched initial-state pairs (one nominal and ten perturbed). Both laws passed all 11 pairs. In the
 active-bound case the analytical law spent 1.375~s at the upper limit and
 PDG spent 1.875~s there. PDG redistributed effort across the horizon to
 satisfy both endpoint moments. The nominal analytical benchmark timed 778 calls (median 0.022~ms). The PDG call took 4.499~ms.
+
+
+\clearpage
+\section{Point-mass scenario definitions and initial-state results}
+Table~\ref{tab:pmdefinitions} states why the three baseline cases are included.
+Table~\ref{tab:initialresults} gives every initial-state case, including its
+individual result. All positions and velocities use target ENU coordinates.
+The target velocity is $(0,0,-1.5)\unit{m/s}$ throughout.
+
+\begin{table}[!htb]\centering\small
+\caption{3-DOF baseline design. Unspecified settings retain the nominal values in Section~6.2.}
+\label{tab:pmdefinitions}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+Case & Configuration & Question tested\\\midrule
+\code{nominal} & $\vect r_0=(100,-60,1000)$~m, $\vect v_0=(-1,2,-50)$~m/s; $t_f=38.835$~s. & Do both implementations solve the reference endpoint problem?\\
+\code{upper_active} & $\vect r_0=(0,0,300)$~m, $\vect v_0=(0,0,-20)$~m/s; $t_f=10$~s; maximum thrust acceleration 20~m/s$^2$. & Can the law satisfy both endpoint conditions when maximum thrust is active?\\
+\code{unreachable} & Nominal initial state, but $t_f=1$~s. & Does the planner reject a physically unreachable endpoint?\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[!htb]\centering\small
+\caption{All 11 initial-state cases. Offsets are relative to the 3-DOF nominal state; the deadline and limits remain nominal. Pass includes terminal, constraint and timing checks.}
+\label{tab:initialresults}
+\begin{tabular}{@{}lrrcc@{}}\toprule
+Case & $\Delta\vect r_0$ (m) & $\Delta\vect v_0$ (m/s) & ZEM/ZEV & PDG\\\midrule
+\code{nominal} & $(0,0,0)$ & $(0,0,0)$ & Pass & Pass\\
+\code{position_h_plus} & $(50,-30,0)$ & $(0,0,0)$ & Pass & Pass\\
+\code{position_h_minus} & $(-50,30,0)$ & $(0,0,0)$ & Pass & Pass\\
+\code{position_v_plus} & $(0,0,100)$ & $(0,0,0)$ & Pass & Pass\\
+\code{position_v_minus} & $(0,0,-100)$ & $(0,0,0)$ & Pass & Pass\\
+\code{velocity_h_plus} & $(0,0,0)$ & $(5,-3,0)$ & Pass & Pass\\
+\code{velocity_h_minus} & $(0,0,0)$ & $(-5,3,0)$ & Pass & Pass\\
+\code{velocity_v_plus} & $(0,0,0)$ & $(0,0,5)$ & Pass & Pass\\
+\code{velocity_v_minus} & $(0,0,0)$ & $(0,0,-5)$ & Pass & Pass\\
+\code{combined_plus} & $(50,-30,100)$ & $(5,-3,5)$ & Pass & Pass\\
+\code{combined_minus} & $(-50,30,-100)$ & $(-5,3,-5)$ & Pass & Pass\\\bottomrule
+\end{tabular}\end{table}
+
+Horizontal offsets test lateral correction; altitude and vertical-speed
+offsets change the braking requirement. Opposite signs test the chosen
+directions on either side of nominal, and the combined cases apply all
+offsets together. These are actual initial-state changes, not errors between
+truth and the guidance input. PDG plans once from each initial state; ZEM/ZEV
+uses continuous state feedback in this benchmark. Their passes establish
+endpoint correction for these selected inputs, not robustness to sensor or
+plant-model errors or to every direction in an initial-state envelope.
+
+In \code{upper_active}, limiting the analytical acceleration preserves the
+thrust bound but changes the endpoint moments: vertical position and speed
+errors are 1.030~m and 2.226~m/s. PDG accounts for the bound while distributing
+thrust over time and meets both endpoints.
+
+In \code{unreachable}, the analytical position error is 964.800~m; PDG returns \code{infeasible} without
+a trajectory. Its stored landing \code{pass} is false, but correct rejection
+is the intended verification outcome. No terminal error or thrust-violation
+measurement should be inferred for a nonexistent PDG trajectory.
+
 \todo{benchmark}{%
   \todoitem{Illustrate the active thrust bound}{A thrust-history plot for this case would show when each law reached the limit. Table~\ref{tab:benchmark} gives the endpoint errors and the text gives time at the bound.}}
 
 \chapter{Flight comparison and computational performance}\label{ch:results}
+\section{Campaign design and scenario definitions}\label{sec:scenarios}
+The campaign runs both laws on the same 22 configured conditions: ten
+sensitivity cases and twelve uncertainty cases. The course brief requires
+nominal targeting, initial-state dispersion, navigation error and applicable
+model mismatch. The point-mass campaign addresses initial-state dispersion;
+the flight campaign addresses navigation and model errors. Deadline,
+remaining-time-floor, capture and actuator-response changes additionally
+diagnose implementation choices and guidance--control integration.
+
+Unless stated otherwise, a flight uses SAOCOM-1A, seed~0, the Project~2
+navigation filter, radar, slosh and flexibility, unlimited RCS nitrogen,
+SLSQP PDG, and the existing \code{legacy} vertical controller. The analytical
+remaining-time floor is 0.05~s and the common terminal-capture blend is
+6-to-2~s on a separate onboard time estimate. Table~\ref{tab:sensitivitydesign}
+defines each sensitivity case. A scheduled guidance deadline is distinct
+from both that capture clock and actual first contact.
+
+\begin{table}[!htb]\centering\small
+\caption{All sensitivity cases: changes from the flight defaults and the purpose of each test.}
+\label{tab:sensitivitydesign}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+Case & Configuration & Question tested\\\midrule
+\code{nominal} & No override. & Do both laws meet all checks with estimated-state feedback?\\
+\code{deadline_short} & Initial time-to-go estimate multiplied by 0.9; then the deadline is fixed. & Sensitivity to an underestimated landing horizon and loss of braking feasibility.\\
+\code{deadline_long} & Initial time-to-go estimate multiplied by 1.1. & Sensitivity to an overestimated horizon and the actual contact epoch.\\
+\code{floor_5s} & Analytical time-to-go floor raised from 0.05 to 5~s. & Does stronger regularization of the $1/\tau$ and $1/\tau^2$ terms impair final correction?\\
+\code{capture_late} & Capture blend changed from 6-to-2 to 4-to-1~s. & Trade between longer guidance authority and time to arrest motion and stand upright.\\
+\code{navigation_step} & GNSS noise scale 3; ENU position step $(10,-6,2)$~m during 440--470~s. & Response to corrupted navigation measurements.\\
+\code{actuator_delay} & Throttle time constant 0.6~s; TVC time constant 0.15~s. & Can the flight follow commands with slower actuator response?\\
+\code{crs11} & CRS-11 mission and vehicle configuration. & Transfer to another land-return entry state.\\
+\code{asds_ref} & Block~5 downrange recovery; zero deck-heave amplitude. & Transfer to sea recovery without imposed deck heave.\\
+\code{crs11_capture_late} & CRS-11 with the 4-to-1~s capture blend. & Does delayed capture improve the second land-return profile?\\\bottomrule
+\end{tabularx}\end{table}
+
+\clearpage
+\begin{table}[!htb]\centering\small
+\caption{All uncertainty cases. Each uses SAOCOM-1A; seed~0 unless specified. Model perturbations alter the plant while onboard models remain nominal.}
+\label{tab:uncertaintydesign}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+Case & Configuration & Question tested\\\midrule
+\code{nominal_s0} & No perturbation; seed~0. & Reference; repeats sensitivity/nominal.\\
+\code{nominal_s1} & No perturbation; seed~1. & Nominal performance for another sensor realization.\\
+\code{dry_mass_high} & Dry stage mass 25,600 to 25,856~kg (+1\%). & Response to plant mass exceeding the onboard model.\\
+\code{mass_knowledge_high} & Estimated main propellant multiplied by 1.01; dry-mass model unchanged. & Sensitivity of acceleration-to-thrust conversion to mass knowledge.\\
+\code{thrust_low} & All nine engine thrust multipliers 0.99. & Response to lower available thrust.\\
+\code{density_high} & Atmospheric density multiplier 1.03. & Response to density and load-model mismatch.\\
+\code{drag_low} & Axial aerodynamic coefficient multiplier 0.95. & Response to less aerodynamic deceleration.\\
+\code{gravity_high} & Plant Earth gravitational parameter multiplied by 1.01. & Sustained acceleration-model mismatch; an assumed stress test.\\
+\code{navigation_noise} & GNSS noise scale 3 and IMU error grade 3. & Performance with degraded navigation sensor quality.\\
+\code{gnss_outage} & GNSS updates removed during 436--470~s. & Can the remaining navigation channels support landing?\\
+\code{navigation_bias} & GNSS noise scale 3; ENU step $(10,-6,2)$~m during 440--470~s. & Repeats \code{navigation_step} from the sensitivity suite.\\
+\code{combined_s1} & Dry mass +1\%, propellant knowledge +1\%, thrust $\times0.99$, density $\times1.03$, axial coefficient $\times0.95$, gravity $\times1.01$; seed~1. & Interaction of simultaneous plant and mass-knowledge errors; compare with \code{nominal_s1}.\\\bottomrule
+\end{tabularx}\end{table}
+
+The IMU grade scales bias, scale-factor, misalignment and noise sources;
+\code{navigation_noise} is therefore not a pure white-noise experiment.
+The GNSS noise scale is also reported to the filter, and the IMU grade
+enters its initialization. This case tests degraded sensor quality, not
+solely an unannounced error in filter tuning. The 1\% gravity perturbation
+is an assumed stress magnitude, not a claimed uncertainty in the Earth's
+gravitational parameter. The combined case excludes sensor degradation
+and GNSS faults and uses seed~1; comparing it only with \code{nominal_s0} would
+also change the noise realization.
+
+All definitions come from \code{data/project3_problem.json}. Perturbations
+apply to the full flight, so the landing-entry state can change as well as
+the subsequent descent. Pass counts refer to these selected conditions,
+including repeated cases; they are not recovery probabilities. Follow-up
+experiments in Chapter~\ref{ch:qualification} are separate from this baseline
+campaign and use their own matched settings.
+
+\clearpage
 \section{Comparison across recovery profiles}
 Each row in Tables~\ref{tab:profiles} and~\ref{tab:stress} represents one
 simulated flight at seed~0. Horizontal errors are planar norms. Vertical
@@ -767,6 +904,7 @@ The ASDS pair consumed 447.4~kg (ZEM/ZEV) and 469.9~kg (PDG) of modeled nitrogen
 simulated recovery. Each trace ends at its own first contact. The dotted line marks the 1.5~m/s
 contact target.}\label{fig:profiles}\end{figure}
 
+\clearpage
 \section{Deadline, navigation and gravity sensitivity}
 These three pairs use the SAOCOM-1A mission and sensor seed of the
 reference pair. The deadline test scales the guidance flight-time estimate
@@ -791,41 +929,231 @@ Higher gravity & ZEM/ZEV & 2.865 & 0.008 & 0.562 & 3.661 & 7,686 & Landed\\
 
 The short-deadline pair contacted at 20.23 and 20.17~m/s downward. Across all 44 flights, modeled nitrogen consumption ranged from 447.4~kg (ASDS ZEM/ZEV) to 2,138.4~kg (higher-gravity PDG). These totals quantify demand under unlimited supply. The tables below include every configured case and its seed. The accompanying CSV lists each failed check and the four measured contact errors.
 
-\begin{table}[!htb]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Sensitivity suite. Nitrogen use is cumulative over the mission (kg). Contact scores four terminal errors. Overall adds timing, tilt, body rate, main propellant and settling.}
-\begin{tabular}{@{}lr rlll rlll@{}}\toprule
-& & \multicolumn{4}{c}{ZEM/ZEV} & \multicolumn{4}{c}{PDG}\\
-Case & Seed & Gas & Outcome & Contact & Overall & Gas & Outcome & Contact & Overall\\\midrule
-nominal & 0 & 482.2 & Landed & Pass & Pass & 482.7 & Landed & Pass & Pass\\
-deadline\_short & 0 & 529.7 & Tipped & Fail & Fail & 530.3 & Tipped & Fail & Fail\\
-deadline\_long & 0 & 479.4 & Landed & Fail & Fail & 485.7 & Landed & Fail & Fail\\
-floor\_5s & 0 & 487.3 & Landed & Fail & Fail & 482.7 & Landed & Pass & Pass\\
-capture\_late & 0 & 522.5 & Landed & Pass & Pass & 503.2 & Landed & Pass & Pass\\
-navigation\_step & 0 & 499.5 & Landed & Fail & Fail & 498.3 & Landed & Fail & Fail\\
-actuator\_delay & 0 & 1008.7 & Landed & Pass & Pass & 1018.9 & Landed & Pass & Pass\\
-crs11 & 0 & 767.6 & Landed & Fail & Fail & 758.2 & Landed & Fail & Fail\\
-asds\_ref & 0 & 447.4 & Landed & Fail & Fail & 469.9 & Landed & Fail & Fail\\
-crs11\_capture\_late & 0 & 777.8 & Landed & Fail & Fail & 761.3 & Landed & Fail & Fail\\
-\bottomrule\end{tabular}\end{table}
+\clearpage
+\section{All scenario results and failed checks}\label{sec:allresults}
+In Tables~\ref{tab:sensitivityresults} and~\ref{tab:uncertaintyresults},
+Z and P mean ZEM/ZEV and PDG. The failed-check codes are horizontal and
+vertical position ($r_H,r_U$), horizontal and vertical velocity ($v_H,v_U$),
+full-call computation time ($C$), body rate ($\omega$), and post-contact
+settling ($S$). A dash means no failed checks. The position limits are 5
+and 0.5~m; the speed limits are 1~m/s horizontally and a vertical error of
+0.5~m/s relative to $-1.5$~m/s. Thus downward contact speed must be
+1--2~m/s: both overly fast and overly slow descent fail $v_U$. The other
+checks and thresholds are defined in Chapter~\ref{sec:architecture}.
 
 \begin{table}[!htb]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Uncertainty suite. Nitrogen use is cumulative over the mission (kg). Contact scores four terminal errors. Overall adds timing, tilt, body rate, main propellant and settling.}
-\begin{tabular}{@{}lr rlll rlll@{}}\toprule
-& & \multicolumn{4}{c}{ZEM/ZEV} & \multicolumn{4}{c}{PDG}\\
-Case & Seed & Gas & Outcome & Contact & Overall & Gas & Outcome & Contact & Overall\\\midrule
-nominal\_s0 & 0 & 482.2 & Landed & Pass & Pass & 482.7 & Landed & Pass & Pass\\
-nominal\_s1 & 1 & 474.8 & Landed & Pass & Pass & 475.5 & Landed & Pass & Pass\\
-dry\_mass\_high & 0 & 478.3 & Landed & Pass & Pass & 486.1 & Landed & Pass & Pass\\
-mass\_knowledge\_high & 0 & 488.6 & Landed & Pass & Pass & 485.5 & Landed & Pass & Pass\\
-thrust\_low & 0 & 492.3 & Landed & Pass & Pass & 497.0 & Landed & Pass & Pass\\
-density\_high & 0 & 494.3 & Landed & Pass & Pass & 488.1 & Landed & Pass & Pass\\
-drag\_low & 0 & 482.8 & Landed & Pass & Pass & 481.1 & Landed & Pass & Pass\\
-gravity\_high & 0 & 2132.4 & Landed & Fail & Fail & 2138.4 & Landed & Fail & Fail\\
-navigation\_noise & 0 & 593.2 & Landed & Fail & Fail & 602.8 & Landed & Fail & Fail\\
-gnss\_outage & 0 & 484.9 & Landed & Pass & Pass & 483.2 & Landed & Pass & Pass\\
-navigation\_bias & 0 & 499.5 & Landed & Fail & Fail & 498.3 & Landed & Fail & Fail\\
-combined\_s1 & 1 & 2107.4 & Landed & Fail & Fail & 2108.8 & Landed & Fail & Fail\\
-\bottomrule\end{tabular}\end{table}
+\caption{Sensitivity suite: overall results and every failed check. Contact and overall pass flags coincide in this campaign. All flights settled except both \code{deadline_short} flights, which tipped. Nitrogen is cumulative mission consumption (kg), ZEM/ZEV / PDG.}
+\label{tab:sensitivityresults}
+\begin{tabularx}{\linewidth}{@{}lcccXr@{}}\toprule
+Case & Seed & ZEM/ZEV & PDG & Failed checks & Nitrogen\\\midrule
+nominal & 0 & Pass & Pass & --- & 482.2 / 482.7\\
+deadline\_short & 0 & Fail & Fail & Both: $r_H, v_H, v_U, \omega, S$; P adds $C$ & 529.7 / 530.3\\
+deadline\_long & 0 & Fail & Fail & $v_U$ & 479.4 / 485.7\\
+floor\_5s & 0 & Fail & Pass & Z: $v_U$; P: --- & 487.3 / 482.7\\
+capture\_late & 0 & Pass & Pass & --- & 522.5 / 503.2\\
+navigation\_step & 0 & Fail & Fail & $v_U$ & 499.5 / 498.3\\
+actuator\_delay & 0 & Pass & Pass & --- & 1,008.7 / 1,018.9\\
+crs11 & 0 & Fail & Fail & $v_H$ & 767.6 / 758.2\\
+asds\_ref & 0 & Fail & Fail & $v_H, v_U$ & 447.4 / 469.9\\
+crs11\_capture\_late & 0 & Fail & Fail & Z: $v_H, v_U$; P: $v_U$ & 777.8 / 761.3\\
+\bottomrule\end{tabularx}\end{table}
+
+\begin{table}[!htb]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Uncertainty suite: overall results and every failed check. Contact and overall pass flags coincide in this campaign. All uncertainty flights settled. Nitrogen is cumulative mission consumption (kg), ZEM/ZEV / PDG.}
+\label{tab:uncertaintyresults}
+\begin{tabularx}{\linewidth}{@{}lcccXr@{}}\toprule
+Case & Seed & ZEM/ZEV & PDG & Failed checks & Nitrogen\\\midrule
+nominal\_s0 & 0 & Pass & Pass & --- & 482.2 / 482.7\\
+nominal\_s1 & 1 & Pass & Pass & --- & 474.8 / 475.5\\
+dry\_mass\_high & 0 & Pass & Pass & --- & 478.3 / 486.1\\
+mass\_knowledge\_high & 0 & Pass & Pass & --- & 488.6 / 485.5\\
+thrust\_low & 0 & Pass & Pass & --- & 492.3 / 497.0\\
+density\_high & 0 & Pass & Pass & --- & 494.3 / 488.1\\
+drag\_low & 0 & Pass & Pass & --- & 482.8 / 481.1\\
+gravity\_high & 0 & Fail & Fail & $v_U$ & 2,132.4 / 2,138.4\\
+navigation\_noise & 0 & Fail & Fail & $v_U$ & 593.2 / 602.8\\
+gnss\_outage & 0 & Pass & Pass & --- & 484.9 / 483.2\\
+navigation\_bias & 0 & Fail & Fail & $v_U$ & 499.5 / 498.3\\
+combined\_s1 & 1 & Fail & Fail & $v_U$ & 2,107.4 / 2,108.8\\
+\bottomrule\end{tabularx}\end{table}
+
+Excluding nominal, the sensitivity suite passes 2/9 for ZEM/ZEV and 3/9 for
+PDG. Excluding \code{nominal_s0} and \code{nominal_s1}, the uncertainty suite passes 6/10
+for each. Together these are 8/19 and 9/19 configured non-nominal conditions.
+The only difference in pass/fail between the two laws is \code{floor_5s}.
+The counts include the duplicate GNSS-step condition across suites.
+
+\clearpage
+\section{Interpretation of each scenario outcome}\label{sec:caseinterpretation}
+The failure codes identify which requirement was missed; they do not by
+themselves establish a cause. Values below come from
+\code{results/unlimited/flight_metrics.csv}; paired values are ZEM/ZEV then
+PDG, and downward speed is positive. Mechanisms supported by the matched
+experiments in Chapter~\ref{ch:qualification} are distinguished from
+explanations that still need state, navigation-error or command-history
+comparisons. No new flights are included in this interpretation.
+
+\paragraph{Nominal references.}
+\code{nominal} and \code{nominal_s0} repeat the same seed~0 condition.
+Both laws meet all checks, with downward speeds of 1.347 and 1.416~m/s.
+For \code{nominal_s1}, the corresponding speeds are 1.401 and 1.435~m/s,
+also passing. The implemented guidance, estimated-state interface and
+terminal capture therefore work together at both tested nominal seeds.
+Two seeds establish these outcomes, not a statistical reliability claim.
+
+\paragraph{Short deadline: \code{deadline_short}.}
+Downward speeds reach 20.226 and 20.175~m/s, horizontal misses exceed 8.9~m,
+and both vehicles tip. PDG also misses its computation-time criterion.
+The matched tests in Section~\ref{sec:deadlinereview} show that the short
+endpoint is feasible at entry but becomes unreachable from later states
+visited by the original flight. Increasing the planner budget improves
+plan availability but does not recover a compliant landing. Thus loss of
+remaining braking capability and planner availability both matter; a
+timeout alone is not an established explanation for the crash. ZEM/ZEV
+also fails without an optimization solver.
+
+\paragraph{Long deadline: \code{deadline_long}.}
+Downward speeds of 0.896 and 0.888~m/s are below the 1~m/s lower bound;
+all other checks pass. The longer prescribed horizon changes the guidance
+commands, but actual contact still determines the score. This demonstrates
+that adding time does not monotonically improve contact accuracy. The
+recorded first engine-off reason is \code{near_deck_slow_descent} for both
+laws. The relative contributions of braking, cutoff lag and navigation
+error require their histories on the same contact-relative clock.
+
+\paragraph{Remaining-time floor: \code{floor_5s}.}
+ZEM/ZEV contacts at 0.955~m/s, 0.045~m/s below the accepted band, while PDG
+passes at 1.416~m/s, unchanged from nominal to the stated precision.
+The floor regularizes the analytical command and the analytical fallback;
+it does not extend PDG's fixed optimization horizon or change the
+capture-time thresholds. The intervention therefore acts differently on the two
+command paths. We observe reduced ZEM/ZEV contact speed, but a command
+replay is needed to locate when the changed analytical term produces the
+final shortfall. A 5~s floor does not mean a 5~s waiting period.
+
+\paragraph{Delayed capture: \code{capture_late}.}
+Both pass. Horizontal misses fall from 1.068/1.169~m to 0.390/0.803~m,
+while downward speeds become 1.026/1.385~m/s. The later blend preserves
+guidance authority longer and changes the transition to upright terminal
+control. The improvement in position is accompanied by a ZEM/ZEV descent
+speed only 0.026~m/s above the lower limit and higher mission nitrogen
+use (522.5/503.2 versus 482.2/482.7~kg). This setting is not uniformly
+better across metrics or missions.
+
+\paragraph{GNSS step: \code{navigation_step} and \code{navigation_bias}.}
+These are the same physical configuration and seed in different suites,
+with identical archived results. Downward speeds of 0.382/0.377~m/s fail;
+horizontal misses of 4.365/4.366~m remain inside the 5~m limit.
+The biased measurement is filtered before guidance uses it; the injected
+GNSS step is not a direct statement of the resulting CG-state error.
+Section~\ref{sec:verticalreview} shows that changing only terminal vertical
+control from matched entry states raises speeds to 1.05/1.07~m/s and both
+flights meet all terminal tolerances. This supports sensitivity to terminal
+vertical control under corrupted navigation, but does not isolate which
+filter error or cutoff decision first causes the baseline shortfall.
+
+\paragraph{Slower actuators: \code{actuator_delay}.}
+Both pass, with horizontal speeds of 0.701/0.562~m/s and downward speeds
+of 1.566/1.207~m/s. The integrated system tolerates these particular
+throttle and TVC time constants. Mission nitrogen demand rises to
+1,008.7/1,018.9~kg, more than twice nominal. This is an observed cost of
+the full-flight perturbation; without command-tracking and attitude
+histories it cannot be assigned to one actuator or flight phase. Unlimited
+nitrogen prevents the increased demand from causing tank depletion.
+
+\paragraph{Second land return.}
+Both fail only horizontal speed in \code{crs11}.
+The measured speeds are 1.181/1.045~m/s, and both vehicles settle.
+Vertical speed, position and the other overall checks pass. The outcome
+localizes the unmet requirement to lateral arrest on this different entry
+state. It does not establish whether the limiting factor is available lean,
+guidance commands or the subsequent capture interval.
+
+\paragraph{Sea recovery: \code{asds_ref}.}
+Both settle, but horizontal speeds of 2.703/2.250~m/s are too high and
+downward speeds of 0.801/0.322~m/s are too low. Section~\ref{sec:asdsreview}
+shows horizontal speed is already excessive at the scheduled terminal
+epoch, whereas downward speed is within its band at that epoch and drops
+before actual contact. Thus one explanation cannot be applied to both
+components: lateral arrest is already insufficient, while vertical timing
+relative to first contact matters separately. Later capture changes both
+components but still does not produce a full pass.
+
+\paragraph{Delayed capture on CRS-11.}
+Both fail in \code{crs11_capture_late}.
+Horizontal misses improve to 0.655/0.140~m. ZEM/ZEV still exceeds the
+horizontal-speed limit at 1.148~m/s; PDG meets it at 0.609~m/s. However,
+both now fail the downward-speed band at 0.148/0.248~m/s. This paired
+intervention demonstrates a trade: better lateral targeting does not imply
+better vertical contact. Separating the changed vertical blend from the
+lateral command would be needed to identify the dominant mechanism.
+
+\paragraph{Higher dry mass: \code{dry_mass_high}.}
+Both pass at downward speeds 1.388/1.428~m/s. The chosen 1\% dry-mass
+mismatch does not prevent the integrated feedback system from satisfying
+the endpoint and other checks. This tests a true plant-mass change; it does
+not establish tolerance to arbitrary mass error or identify a mass margin.
+
+\paragraph{Mass knowledge: \code{mass_knowledge_high}.}
+Both pass at 1.279/1.312~m/s downward. The code scales estimated main
+propellant by 1.01 before adding the nominal dry and other mass terms;
+it does not increase total vehicle mass knowledge by exactly 1\%.
+Both laws tolerate this selected input error. Its separate effects on
+thrust conversion and the navigation lever-arm correction are not isolated.
+
+\paragraph{Reduced thrust: \code{thrust_low}.}
+Both pass at 1.419/1.394~m/s downward. The 0.99 engine multipliers do not
+remove enough authority to cause a failed check in these flights. A sweep
+or required-versus-available-thrust history would be needed to quantify
+how close this case is to the braking limit.
+
+\paragraph{Higher density: \code{density_high}.}
+Both pass at 1.281/1.292~m/s downward. Closed-loop correction accommodates
+the net trajectory change from the selected density mismatch. Density
+changes loads and earlier flight states as well as landing drag; passing
+alone does not isolate an aerodynamic compensation mechanism.
+
+\paragraph{Reduced axial coefficient: \code{drag_low}.}
+Both pass at 1.522/1.493~m/s downward. The selected coefficient reduction
+does not invalidate the integrated landing. This is distinct from changing
+density, and a matched load history is needed before attributing the result
+to a particular drag or thrust contribution.
+
+\paragraph{Higher gravity: \code{gravity_high}.}
+Both settle but descend too fast at 5.161/5.296~m/s; all other assessment
+checks pass. The plant has a sustained gravity mismatch relative to flight
+software. Section~\ref{sec:verticalreview} finds an estimated foot-clearance
+overstatement of about 1.14~m shortly before contact in the follow-up
+predictor flights, which also fail. This is evidence of an important
+state/contact-prediction discrepancy, not a derivation of its root cause.
+Navigation propagation, target-height conversion and their evolution from
+earlier flight still need to be separated.
+
+\paragraph{Degraded sensors.}
+Both fail in \code{navigation_noise}.
+They settle but descend too slowly at 0.105/0.577~m/s. The test degrades
+multiple IMU error sources and GNSS noise simultaneously. The measured
+failure is vertical contact accuracy; neither ``noise caused unstable
+guidance'' nor a particular altitude bias is demonstrated by this table.
+Estimated-minus-true height and velocity, vertical command and cutoff
+timing are needed to distinguish those mechanisms.
+
+\paragraph{GNSS outage: \code{gnss_outage}.}
+Both pass at 1.188/1.233~m/s downward. GNSS removal leaves inertial
+propagation and enabled radar available to navigation. These remaining
+channels are sufficient in the tested interval, configuration and seed;
+the result does not mean GNSS is unnecessary for every phase or outage
+duration, or isolate the contribution of radar alone.
+
+\paragraph{Combined mismatch: \code{combined_s1}.}
+Both settle but descend too fast at 4.875/4.894~m/s. The matched seed~1
+nominal speeds are 1.401/1.435~m/s. The failure therefore occurs with the
+combined model and propellant-knowledge changes, rather than a simultaneous
+change of sensor seed. Its direction resembles \code{gravity_high}, while
+the other individual model cases pass, making gravity mismatch a candidate
+contributor. Its share and interactions are not established: a seed~1
+gravity-only case and a combined case with gravity restored would be needed
+to isolate them. This single combined condition is not a Monte Carlo study.
 
 \clearpage
 \section{First-contact accuracy and propellant use}
@@ -1021,7 +1349,7 @@ listed scenarios.
   \todoitem{Evaluate the braking-margin redesign}{Compare the revised and reference rules from identical entry states. Measure contact descent speed, horizontal miss, settling, propellant use and computation time.}}
 
 \clearpage
-\section{Matched sea-recovery comparison}
+\section{Matched sea-recovery comparison}\label{sec:asdsreview}
 All three ASDS trajectories start landing guidance at the same simulation time
 and from the same 27-state plant vector (absolute component tolerance
 $10^{-8}$). The reference flight was replayed from its recorded configuration.
@@ -1065,7 +1393,7 @@ position tolerance by 0.114~m. Both vehicles settled. Both consumed more
 modeled nitrogen than their default counterparts.
 
 \clearpage
-\section{Short-deadline reachability and computation time}
+\section{Short-deadline reachability and computation time}\label{sec:deadlinereview}
 The prescribed short, nominal and long deadlines correspond to 26.07, 28.97
 and 31.87~s at landing entry. The recorded entry estimates, target, mass and
 limits agree across all three cases. With the original flight settings,
@@ -1169,7 +1497,7 @@ campaign inputs. Its SLSQP maximum call time and over-budget count are
 Table~\ref{tab:times} recorded 42.90~ms and 45/1,269. The tables retain
 the measurements from their respective archived runs.
 
-\begin{table}[!htb]\centering\footnotesize
+\begin{table}[!htb]\centering\small
 \setlength{\tabcolsep}{3pt}
 \caption{Matched 6-DOF short-deadline flights at seed~0 and the original
 20~ms full-guidance-call criterion. Both backends received the same recorded
@@ -1244,7 +1572,7 @@ criteria, respectively. The figures can be regenerated from the archived
 JSON using \code{results/lcvx_comparison/plot_planner_comparison.py}.
 
 \clearpage
-\section{Vertical control at first foot contact}
+\section{Vertical control at first foot contact}\label{sec:verticalreview}
 We compared the existing vertical command with a predictor of first foot
 contact. Both modes use the original horizontal law, capture clock and
 PDG deadline. The flight case, seed~0, unlimited RCS supply, plant state
