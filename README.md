@@ -14,7 +14,7 @@ Baseline flights assume **unlimited nitrogen for the reaction control system (RC
 
 ## Getting started
 
-1. **Read the results.** Start with the executive summary, then compare the nominal and offshore flights in Table 9.6 of the report. [Engineering report](reports/project3/Project3_Guidance_Engineering_Report.pdf)
+1. **Read the results.** Start with the executive summary, then compare the nominal and offshore flights in the recovery-profile results in Chapter 7. [Engineering report](reports/project3/Project3_Guidance_Engineering_Report.pdf)
 2. **Reproduce one nominal flight.** Run the commands below from the project root with Python 3.12. A fresh checkout contains the inputs for this run. If you already have the simulator environment, skip its creation and dependency installation.
 3. **Choose a first contribution.** The team checklist gives each of the four suggested roles a starting file and a concrete deliverable. The published CSVs are enough to begin the analysis. [Team tasks and submission checklist](simulator/PROJECT3_TODO.md)
 

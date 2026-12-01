@@ -1,0 +1,88 @@
+{
+  "campaign_id": "7620cc3906744186bc1d0ff12173a843",
+  "analysis_id": "analysis/2026-11-26T114242.299756_0000_4140af",
+  "source_sha256": "d0682224d9de8fbe71c5dae2fb5f6299b351bc3b4935e2e370bfdce63d7b04f8",
+  "inputs_sha256": {
+    "runs/baseline/upper_active/zemzev/job.json": "88ef320722d52e00cabf0ad1c2ef5b14102987d21faf18c244a69fa89d6caf26",
+    "runs/baseline/upper_active/zemzev/point_mass_metrics.json": "c91e64340595ee970de5554be3292d2766ed6a78c25d8698a3e4d47ffc339df4",
+    "runs/baseline/upper_active/zemzev/upper_active_zemzev.npz": "1414710763dbac85465e3233ad1dc20d5259372d45848a0f30981ee2d125817c",
+    "runs/sensitivity/navigation_step/zemzev/job.json": "86065cc070faf1c4e064a6f533308489b5fe78f9149363e7377ae9ae9ce2db35",
+    "runs/sensitivity/navigation_step/zemzev/flight_summary.json": "3689fcd0054b30ad996d35bfc6507a7d4b43f3c2fb167ba801acccdb7727b078",
+    "analysis/2026-11-26T114242.299756_0000_4140af/metrics/sensitivity/navigation_step/zemzev_history.npz": "68d068f73059e06cb5923d3682941a94f8139d8d9c286370b67c5baf9b31e274",
+    "runs/baseline/upper_active/pdg/job.json": "255e372dbd775ccfba44ce26b468099bb462f6f3b668e24e766c1627fe275a23",
+    "runs/baseline/upper_active/pdg/point_mass_metrics.json": "a2de36eed65a200bbf832782a2160dcc00df49073957c58e958f54e37a81f40c",
+    "runs/baseline/upper_active/pdg/upper_active_pdg.npz": "44b4ce881059d215622ac3aafc8d7619bb0017fec1fbee661697a7a2db984aa2",
+    "runs/sensitivity/navigation_step/pdg/job.json": "9cc7f0b2d42baed3af8e4f94836d89ac79a8792ea158991bbb94963908553e9e",
+    "runs/sensitivity/navigation_step/pdg/flight_summary.json": "153785065fa6bcd5d1e484ec3e9dce89d5d88ac4e76ab1d3ec05930d68a2a5ac",
+    "analysis/2026-11-26T114242.299756_0000_4140af/metrics/sensitivity/navigation_step/pdg_history.npz": "d9b76e525c9243e2d6d1db730b5f09dea5e750524f2039170f6411e9d2e2a7cc"
+  },
+  "upper_bound": {
+    "zemzev": {
+      "command_model": "continuous_feedback_with_final_1ms_hold",
+      "position_error_m": 1.029863993032067,
+      "velocity_error_m_s": 2.2256726040427024,
+      "upper_bound_time_s": 1.375,
+      "target_position_u_m": 0.0,
+      "target_velocity_u_m_s": -1.5,
+      "terminal_pass": false
+    },
+    "pdg": {
+      "command_model": "80_interval_zoh",
+      "position_error_m": 1.5799167529806368e-13,
+      "velocity_error_m_s": 7.993605777301127e-15,
+      "upper_bound_time_s": 1.875,
+      "target_position_u_m": 0.0,
+      "target_velocity_u_m_s": -1.5,
+      "terminal_pass": true
+    }
+  },
+  "navigation": {
+    "zemzev": {
+      "seed": 0,
+      "rcs_supply": "unlimited",
+      "gnss_sigma_scale": 3.0,
+      "gnss_step": [
+        440,
+        470,
+        [
+          10,
+          -6,
+          2
+        ]
+      ],
+      "blend_start_s": 459.5399999996546,
+      "capture_complete_s": 463.479999999651,
+      "contact_s": 465.61499999964906,
+      "last_control_s": 465.59999999964907,
+      "last_position_error_u_m": -0.12115880396125078,
+      "last_velocity_error_u_m_s": -0.017909385743648754,
+      "contact_down_m_s": 0.3815325611046026
+    },
+    "pdg": {
+      "seed": 0,
+      "rcs_supply": "unlimited",
+      "gnss_sigma_scale": 3.0,
+      "gnss_step": [
+        440,
+        470,
+        [
+          10,
+          -6,
+          2
+        ]
+      ],
+      "blend_start_s": 459.5199999996546,
+      "capture_complete_s": 463.479999999651,
+      "contact_s": 465.61499999964906,
+      "last_control_s": 465.59999999964907,
+      "last_position_error_u_m": -0.12115200050337904,
+      "last_velocity_error_u_m_s": -0.018338600200319743,
+      "contact_down_m_s": 0.3769134205322387
+    }
+  },
+  "notes": [
+    "Archived data only; no solver or flight was rerun.",
+    "Navigation truth is used only in post-flight diagnostics.",
+    "CG errors use estimated minus actual in the same deck-relative ENU frame."
+  ]
+}

@@ -11,6 +11,64 @@ Both methods passed SAOCOM-1A. Both also settled after touchdown on CRS-11 and o
 
 Campaign ID `7620cc3906744186bc1d0ff12173a843` identifies this run. The local [campaign manifest](../../../simulator/build/unlimited_full/campaign.json) records the original settings and integrity checks. The default seed was 0. The cases `nominal_s1` and `combined_s1` used seed 1 as configured. Host load affects measured call times and which plans meet the time budget. [Table and nominal figure export script](default20/export_campaign.py)
 
+## Active thrust bound and navigation error
+
+Two report figures use exported samples from that campaign: [active upper thrust bound](report_diagnostics/active_thrust_bound.pdf) and [GNSS-step navigation errors through capture](report_diagnostics/navigation_capture_errors.pdf). They introduce no new flight runs or controller changes. The portable [thrust and state history](report_diagnostics/upper_bound_history.csv), [navigation history](report_diagnostics/navigation_error_history.csv), and [source hashes and event times](report_diagnostics/provenance.json) accompany the figures.
+
+The active-bound case uses a 35,000 kg point mass, a 10 s terminal time and a 700 kN upper thrust bound. PDG commands are held over 80 intervals; the ZEM/ZEV samples describe continuous feedback with a final 1 ms hold. The navigation case uses seed 0, unlimited nitrogen, triple GNSS measurement noise and an ENU measurement offset of (10, −6, 2) m from 440 to 470 s. Both flights contact at 465.615 s, so removal of the offset occurs after the plotted interval. Errors are estimated minus actual deck-relative CG height and upward velocity at each control tick. Truth states enter only this post-flight diagnostic. The two plots share the original campaign's assessment results.
+
+From `simulator/`, regenerate the figures using only the distributed CSVs:
+
+```bash
+.venv/bin/python ../reports/project3/results/report_diagnostics/plot_diagnostics.py \
+  --output-dir build/report_diagnostic_figures
+```
+
+To export the CSVs again from a local campaign and plot them in a separate directory:
+
+```bash
+.venv/bin/python ../reports/project3/results/report_diagnostics/plot_diagnostics.py \
+  --campaign build/unlimited_full --data-dir build/report_diagnostics
+```
+
+## Viewer screenshot scenes
+
+Open each original seed-0 PDG run with the existing viewer command, from `simulator/`:
+
+```bash
+.venv/bin/python -m analysis.project3 replay build/unlimited_full/runs/sensitivity/nominal/pdg
+.venv/bin/python -m analysis.project3 replay build/unlimited_full/runs/sensitivity/asds_ref/pdg
+.venv/bin/python -m analysis.project3 replay build/unlimited_full/runs/sensitivity/deadline_short/pdg
+```
+
+Run one at a time and open its printed URL. Use the original viewer's pause, timeline and PAD camera controls. The times below are absolute mission times from the archived campaign. Precontact choices correspond to saved samples; contact times come from the recorded events. For paired images, keep the viewport, camera angle and zoom consistent.
+
+| Run / PDG | Scene | Pause time (s) | Relative to contact (s) | Intended report location |
+| --- | --- | ---: | ---: | --- |
+| `nominal` | Final approach | 463.900 | −2.040 | §7.2, after the recovery-profile results |
+| `nominal` | Final settled frame | 467.750 | +1.810 | Paired with the nominal approach |
+| `asds_ref` | Approach with deck visible | 514.700 | −2.005 | §9.2, beside the contact-speed analysis |
+| `asds_ref` | First contact | 516.705 | 0.000 | Paired with the offshore approach |
+| `deadline_short` | Fast descent before contact | 461.300 | −0.535 | §7.3, after the perturbed-flight results |
+| `deadline_short` | First contact | 461.835 | 0.000 | Middle panel of the failure sequence |
+| `deadline_short` | End of tipped run | 463.125 | +1.290 | Final panel of the failure sequence |
+
+The report includes the seven supplied screenshots below. Their times are read from the viewer's displayed mission clock (0.1 s precision), rather than treated as exact first-contact epochs. The original PNGs are included directly without image edits.
+
+| Report section | Screenshot | Displayed time (s) | Scene |
+| --- | --- | ---: | --- |
+| §7.2 | [명목착륙1.png](figures/명목착륙1.png) | 463.5 | Nominal final approach |
+| §7.2 | [명목착륙2.png](figures/명목착륙2.png) | 467.6 | Nominal settled state |
+| §7.3 | [짧은착륙기한1.png](figures/짧은착륙기한1.png) | 459.9 | Short-deadline powered descent |
+| §7.3 | [짧은착륙기한2.png](figures/짧은착륙기한2.png) | 463.1 | Post-contact tipping |
+| §9.2 | [해상회수1.png](figures/해상회수1.png) | 503.9 | Offshore approach with deck in view |
+| §9.2 | [해상회수2.png](figures/해상회수2.png) | 512.0 | Offshore terminal descent |
+| §9.2 | [해상회수3.png](figures/해상회수3.png) | 520.5 | Settled on the deck, after first contact |
+
+The shortened-deadline record stops at approximately 30.1° tilt. It supports a caption describing the tipping verdict; it does not contain a fully horizontal vehicle. The offshore run reaches first contact at 2.250 m/s horizontal and 0.322 m/s downward, outside both speed criteria. Its upright appearance must not be described as a successful terminal assessment.
+
+Viewer poses interpolate saved native samples. Contact-score values in captions must come from `flight_summary.json`, not from the viewer's rounded/interpolated HUD. In particular, `SPEED` is total speed and `ALTITUDE` is not footpad clearance.
+
 ## Using a fresh checkout
 
 The CSV, JSON and PDF files in `unlimited/` and the follow-up study directories can be opened directly. By default, the paired-flight scripts below read original settings and landing-entry states from `simulator/build/unlimited_full/`, a local directory excluded from Git. To regenerate the input flights, run the following command from `simulator/` with a fresh output directory at that path. Host timing measurements depend on the execution environment.

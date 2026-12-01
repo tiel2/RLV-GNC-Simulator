@@ -42,6 +42,18 @@ The [results and run records](../reports/project3/results/README.md) include thr
 
 `inspect` checks run integrity. `postprocess` recomputes the analysis from saved flights. The campaign README points to the latest results. Each flight’s `replay.json` contains inputs and samples from flight segments for reviewing states and commands. The final command redraws the descent-speed and short-deadline replanning plots from the published current CSVs. Chapter 8 of the engineering report explains how to export the nine nominal figures and campaign tables. Use `plot_results.py` for figures from the earlier 44-flight campaign.
 
+## Viewing the report scenarios
+
+Use the original RLV-Sim viewer through the existing replay command. Run one command at a time from this directory; stop its server with Ctrl+C before switching runs.
+
+```bash
+.venv/bin/python -m analysis.project3 replay build/unlimited_full/runs/sensitivity/nominal/pdg
+.venv/bin/python -m analysis.project3 replay build/unlimited_full/runs/sensitivity/asds_ref/pdg
+.venv/bin/python -m analysis.project3 replay build/unlimited_full/runs/sensitivity/deadline_short/pdg
+```
+
+Open the URL printed by the command. Use the viewer's existing timeline, play/pause and camera controls. [Recommended screenshot times](../reports/project3/results/README.md#viewer-screenshot-scenes).
+
 | Location | Contents |
 | --- | --- |
 | [f9sim](f9sim) | Mission, sensor, navigation, guidance, control, dynamics and contact models |
