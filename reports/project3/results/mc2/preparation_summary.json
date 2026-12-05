@@ -1,0 +1,76 @@
+{
+  "campaign_id": "a0deecb223384dc88cd350b44bb75ac3",
+  "central_engine_index": 0,
+  "distribution": {
+    "algorithms": [
+      "zemzev",
+      "pdg"
+    ],
+    "application": "truth engine multipliers fixed from liftoff through landing",
+    "assessment": "unchanged Project 3 terminal and overall criteria",
+    "distribution": "independent N(1, 0.01^2) per engine",
+    "experiment": "MC-2",
+    "first_seed": 1000,
+    "mission": "saocom1a",
+    "onboard_engine_factors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "random_generator": "NumPy PCG64(SeedSequence([thrust_seed, sample_index]))",
+    "samples": 100,
+    "sensor_randomness": "same seeds as MC-1",
+    "thrust_seed": 20261204,
+    "timing": "paired algorithms sequentially on assigned CPU; single-thread BLAS",
+    "truncation": "none; reject nonpositive samples without redrawing",
+    "workers": 8
+  },
+  "maximum": 1.026974097348714,
+  "mc1_comparison": {
+    "campaign_id": "211e3bbf237d44f5ac5444b6288adf87",
+    "checked_jobs": 200,
+    "settings_difference": "dispersions.engine_thrust only",
+    "source_sha256": "e4c2285acbbf144db91a86c46c1631f63619fb55bf55307f818d7ca7bc4ecc3d",
+    "unchanged_existing_source_files": true
+  },
+  "minimum": 0.9666063517747613,
+  "note": "Finite-sample moments are not forced to distribution parameters.",
+  "per_engine_mean": [
+    0.9980633501751445,
+    0.9979783502846061,
+    0.9983689813281004,
+    0.99810984284119,
+    0.999486490876864,
+    0.9987427691988902,
+    0.9973077719541945,
+    0.9984946299935749,
+    1.0004777605693334
+  ],
+  "per_engine_sample_std": [
+    0.010664731775714144,
+    0.009861319615394418,
+    0.009636239461539015,
+    0.008562760272970767,
+    0.008652992763613698,
+    0.009998233975905718,
+    0.010155399202884293,
+    0.01040291408721985,
+    0.011010004434170825
+  ],
+  "planned_jobs": 200,
+  "pooled_mean": 0.9985588830246552,
+  "pooled_sample_std": 0.009908886029116368,
+  "sample_count": 100,
+  "sensor_seed_range": [
+    1000,
+    1099
+  ],
+  "source_sha256": "c04bd4f44823613b991736ddd36550d1bc8694c6153fd3223afd03f1f44bf85b",
+  "status": "prepared_not_executed"
+}

@@ -1,0 +1,32 @@
+{
+  "baseline_campaign_id": "211e3bbf237d44f5ac5444b6288adf87",
+  "baseline_source_sha256": "e4c2285acbbf144db91a86c46c1631f63619fb55bf55307f818d7ca7bc4ecc3d",
+  "scope": "Postflight analysis of 200 archived flights; 7 matched diagnostic replay results. No production algorithm change.",
+  "files": {
+    "1000_pdg_truth_height.json": "1bce9dfc6d407275bbe0e193c76bf5503b01e15632b85d4e38ab75c5e74a0dd5",
+    "1000_pdg_truth_height_trace.json": "fb550a2d96e9956b13fd43e201d3c52ec45cde4bc4589b844f396503e90aa533",
+    "1000_zemzev_predict.json": "2856d335f5c90e4c35eb0c79de83508493fd1fd06e483a87611feb9fcd7c3f50",
+    "1000_zemzev_predict_trace.json": "4d70ddcf24f6c43d89aef10e11657197843154575a8b5de2431d7d505a62f8ae",
+    "1000_zemzev_truth_height.json": "3d6842a090a9af54d80d627951ed2d744ee527658a0c2ee662cbe29207bb9fb3",
+    "1000_zemzev_truth_height_trace.json": "58af6425a2fa4afd8244838b54dc54d7312cbf7d04b20f1886e29b0f311fbab1",
+    "1039_zemzev_predict.json": "a84e877237d42473f08aa050c0d99292f686daccc4d416e54e4a75d8ea2fc4c1",
+    "1039_zemzev_predict_trace.json": "50e7c7786f782bd7fe961aaa6dde36db609f396101985a966b24eb6754ac7b97",
+    "1039_zemzev_truth_height.json": "bc681accded3647ee37bb31d78e48ad9d7ff9e11cd4166cec938187f1f0ad759",
+    "1039_zemzev_truth_height_trace.json": "461456dc099120ed47dcf1f201fbafcecc09a48821351429c49161ab763f95f8",
+    "1059_zemzev_predict.json": "a67e3476bb3132eec8d6a897e168ae01cb7feca4d50458c02bd291d10d31ca63",
+    "1059_zemzev_predict_trace.json": "c6114eef9df97ae1a1c0a5a86e760d584a7dcd9544a15294b6b2664881437a03",
+    "1059_zemzev_truth_height.json": "a34419866362764d2d6880d70f38a69e4d11508529f73427e40edb55b04750d9",
+    "1059_zemzev_truth_height_trace.json": "e0c7de116b325aa2837a3550bf418c740cafb1e4a2190ea6f8dfc92e78d0e342",
+    "MC1_failure_analysis.pdf": "faaf5acb947f873ddba45232d824ee055c6f27df270d9578a23d56a962561a41",
+    "analyze.py": "3d73a42c17990ebdc12754acad49755d61de2868a8c75e716cbb7eb365f47d02",
+    "diagnostics.csv": "48cf790dd5f83441631dc099fcf0e5961a1c6c0d4abed2d6be7e6e5667251a2f",
+    "failure_mechanism.pdf": "65b9997355a0b6118c2562850ef51508ce71b5e571130dfba251433b56d26799",
+    "failure_mechanism.png": "2a59b32604da64ebdba999dbe6649c1d987c5891c32696dd5810cd5544630b39",
+    "findings.json": "6e1d7f0bfe82d96cf893437d7b1dbf8d483e4bffdd69316245be0dc9fe7875aa",
+    "intervene.py": "704790c55288507879c41c21b94bd7822accda2b670334eb0e40af65243d975a",
+    "radar.py": "a7f03bb01f36932e46d3e2040cb6a08ab2d88cc0ae9a226a2143e2e5e4d055bd",
+    "radar_bias.csv": "17b46d02556ac9d890788ffa291ea5dfda7925d8609adaf32371bf3876a66d4a",
+    "representative.py": "4748cba970d2e2e9c86bee0f02a61e6faca35e36fe57ff88403ffc90bec803e6",
+    "representative_states.json": "a0310d7f16cbc9d6ea8c6a32ae9e94a28397f32110c616ff82ad264c8bfeeb73"
+  }
+}

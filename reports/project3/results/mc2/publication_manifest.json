@@ -1,0 +1,29 @@
+{
+  "campaign_id": "a0deecb223384dc88cd350b44bb75ac3",
+  "source_sha256": "c04bd4f44823613b991736ddd36550d1bc8694c6153fd3223afd03f1f44bf85b",
+  "mc1_campaign_id": "211e3bbf237d44f5ac5444b6288adf87",
+  "files": {
+    "MC2_results.pdf": "d606b7004ecff5513a972116d069bd1b4458a85b8d44dd5e01c5e58657b96407",
+    "analysis_findings.json": "52a20972364beeb41a39279f41c204217b31e3cbcf9309f8b2c23519cfde9409",
+    "analysis_manifest.json": "3b0d433596ed12f5f4d0b8db366cd3e4ec767b7a81bb21ea9b31a14f5cea5b92",
+    "analyze_report.py": "b4cc3a614eaeba294326c68623caba099f58ac0486f0e8901af8cc1e65ec7ebd",
+    "distributions.pdf": "a6d8aacaf82c5c9d5dd348c09b17ff6a1d430c1a31c1518ca92586503c66ee7e",
+    "distributions.png": "c07997c63e5067df20067662adea9824daee28e91d59befab7e92b9b35416dca",
+    "flights.csv": "0b65a035776bd24514e315b62440470bf29c8fd5e31defc90e4da1bdd9218163",
+    "mc1_comparison.csv": "00235bbc0e9e19812e26439c940563fbfe65b3eefd5cc8187b181aa5218abd8c",
+    "mc2_distributions_report.pdf": "9cbc5eb0dd76fcf26e44c06f87c40fa780a6e824cc18109af8827d7cd5a371f0",
+    "mc2_distributions_report.png": "b22e51fb71669c737ebdb256d0ae22f6f4f9932aee05f0837bd0912244ed18fc",
+    "mc2_paired_effect_report.pdf": "44a8f6afa330924e22e69cb07e431b793921cfb1d5a6560c8b98c0f1516dac6e",
+    "mc2_paired_effect_report.png": "437b6bfb26dbf0ccd81697f492b4e4f1c758d9df4890452ca1be21262ef90b7a",
+    "paired_results.csv": "6aa8d11f6d5fe61779c652ecdc5514c4b71bb76c3092916733bd75087c25c6da",
+    "paired_thrust_effect.pdf": "bdcf6892e862a69b653a65d9a4136f1d10376a19db5736ee10bfd1a044811006",
+    "paired_thrust_effect.png": "4792adeeb1031529a0f1e6ff86e8f15ed67fc07efe24e08236f8616e7ef13c39",
+    "planner_rejections.csv": "a7393c3ac2e049f456e84efe2fbc413ab53c09c8f06582f5b6f730f53b51b573",
+    "preparation_summary.json": "89c703a201b096d3f96edef507eb802cfeedd6ebdec302575fc8ac96aa72b716",
+    "publish.py": "439d5e312f643d5c78576cd138a2fb9067f54b81a270cdcd6c407fb7cab00f13",
+    "samples.csv": "98807d6cd70af978091bf82f4dae57e206069b20fa86d2b6385553283af6d88f",
+    "samples.json": "f34455f27d964608f0f8ded526c29e0f242c70750c30b375f1276889b455b6a2",
+    "summary.csv": "c547094f2a89705e587e54d95bacb034bb5891ace16f9163eaf42666ad7e27af",
+    "summary.json": "891d1113bd9bed5598eb89ab2092699327cbd92e43f3930c634173af8bd76df3"
+  }
+}

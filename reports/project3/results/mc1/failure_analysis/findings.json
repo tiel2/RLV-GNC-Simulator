@@ -1,0 +1,275 @@
+{
+  "flights": 200,
+  "source": "MC-1 seeds 1000-1099; all baseline records preserved",
+  "all_final_capture_weights_zero": true,
+  "pdg_attempts": 13603,
+  "pdg_accepted": 13603,
+  "radar_residual_height_correlation": 0.997550038399291,
+  "radar_residual_height_rmse_m": 0.02496182262169743,
+  "algorithms": {
+    "zemzev": {
+      "contact_height_error_range_m": [
+        -0.564192862326383,
+        0.7884802291208821
+      ],
+      "contact_velocity_error_abs_median_max_m_s": [
+        0.08294058321117379,
+        0.19550781616022261
+      ],
+      "groups": {
+        "slow": {
+          "n": 20,
+          "cutoffs": {
+            "near_deck_slow_descent": 10,
+            "None": 10
+          }
+        },
+        "pass": {
+          "n": 25,
+          "cutoffs": {
+            "None": 17,
+            "near_deck_slow_descent": 8
+          }
+        },
+        "fast": {
+          "n": 55,
+          "cutoffs": {
+            "None": 43,
+            "near_deck_slow_descent": 12
+          }
+        }
+      }
+    },
+    "pdg": {
+      "contact_height_error_range_m": [
+        -0.5925993787850601,
+        0.7886486080363753
+      ],
+      "contact_velocity_error_abs_median_max_m_s": [
+        0.07957399443021218,
+        0.19779009808546943
+      ],
+      "groups": {
+        "slow": {
+          "n": 20,
+          "cutoffs": {
+            "near_deck_slow_descent": 9,
+            "None": 11
+          }
+        },
+        "pass": {
+          "n": 26,
+          "cutoffs": {
+            "None": 18,
+            "near_deck_slow_descent": 8
+          }
+        },
+        "fast": {
+          "n": 54,
+          "cutoffs": {
+            "None": 42,
+            "near_deck_slow_descent": 12
+          }
+        }
+      }
+    }
+  },
+  "interventions": [
+    {
+      "seed": 1000,
+      "mode": "truth_height",
+      "algorithm": "pdg",
+      "baseline_sink": 3.441391042228443,
+      "sink": 1.510323717311528,
+      "miss": 0.7031733584111898,
+      "v_lat": 0.47054803720286764,
+      "outcome": "landed",
+      "terminal_pass": true,
+      "overall_pass": true,
+      "checks": {
+        "horizontal_position_m": true,
+        "vertical_position_m": true,
+        "horizontal_velocity_m_s": true,
+        "vertical_velocity_m_s": true,
+        "compute_time": true,
+        "tilt": true,
+        "body_rate": true,
+        "fuel_reserve": true,
+        "settled_nominal": true
+      },
+      "entry_matched": true,
+      "intervention_time": 463.53999999965095,
+      "contact_time": 465.4699999996492,
+      "radar_bias": 0.46760713483650207,
+      "radar_scale": -0.00421394008424528
+    },
+    {
+      "seed": 1000,
+      "mode": "truth_height",
+      "algorithm": "zemzev",
+      "baseline_sink": 3.3953555159500337,
+      "sink": 1.5309703990154402,
+      "miss": 0.6521780082751315,
+      "v_lat": 0.47373560353936056,
+      "outcome": "landed",
+      "terminal_pass": true,
+      "overall_pass": true,
+      "checks": {
+        "horizontal_position_m": true,
+        "vertical_position_m": true,
+        "horizontal_velocity_m_s": true,
+        "vertical_velocity_m_s": true,
+        "compute_time": true,
+        "tilt": true,
+        "body_rate": true,
+        "fuel_reserve": true,
+        "settled_nominal": true
+      },
+      "entry_matched": true,
+      "intervention_time": 463.53999999965095,
+      "contact_time": 465.4699999996492,
+      "radar_bias": 0.46760713483650207,
+      "radar_scale": -0.00421394008424528
+    },
+    {
+      "seed": 1039,
+      "mode": "truth_height",
+      "algorithm": "zemzev",
+      "baseline_sink": 0.015383539578288486,
+      "sink": 1.510926666182712,
+      "miss": 0.9757501505525235,
+      "v_lat": 0.49236407430327395,
+      "outcome": "landed",
+      "terminal_pass": true,
+      "overall_pass": true,
+      "checks": {
+        "horizontal_position_m": true,
+        "vertical_position_m": true,
+        "horizontal_velocity_m_s": true,
+        "vertical_velocity_m_s": true,
+        "compute_time": true,
+        "tilt": true,
+        "body_rate": true,
+        "fuel_reserve": true,
+        "settled_nominal": true
+      },
+      "entry_matched": true,
+      "intervention_time": 463.499999999651,
+      "contact_time": 465.49499999964917,
+      "radar_bias": 0.06220438424214531,
+      "radar_scale": 0.0024288400511668427
+    },
+    {
+      "seed": 1059,
+      "mode": "truth_height",
+      "algorithm": "zemzev",
+      "baseline_sink": 2.9592162337993724,
+      "sink": 1.488474658867191,
+      "miss": 0.3733033775122598,
+      "v_lat": 0.4279092388476789,
+      "outcome": "landed",
+      "terminal_pass": true,
+      "overall_pass": true,
+      "checks": {
+        "horizontal_position_m": true,
+        "vertical_position_m": true,
+        "horizontal_velocity_m_s": true,
+        "vertical_velocity_m_s": true,
+        "compute_time": true,
+        "tilt": true,
+        "body_rate": true,
+        "fuel_reserve": true,
+        "settled_nominal": true
+      },
+      "entry_matched": true,
+      "intervention_time": 463.499999999651,
+      "contact_time": 465.51999999964914,
+      "radar_bias": -0.5782200658746798,
+      "radar_scale": 0.0012355308501900025
+    },
+    {
+      "seed": 1000,
+      "mode": "predict",
+      "algorithm": "zemzev",
+      "baseline_sink": 3.3953555159500337,
+      "sink": 3.3896670072684048,
+      "miss": 0.6997605095181759,
+      "v_lat": 0.4668591619253559,
+      "outcome": "landed",
+      "terminal_pass": false,
+      "overall_pass": false,
+      "checks": {
+        "horizontal_position_m": true,
+        "vertical_position_m": true,
+        "horizontal_velocity_m_s": true,
+        "vertical_velocity_m_s": false,
+        "compute_time": true,
+        "tilt": true,
+        "body_rate": true,
+        "fuel_reserve": true,
+        "settled_nominal": true
+      },
+      "entry_matched": true,
+      "intervention_time": null,
+      "contact_time": 465.3399999996493,
+      "radar_bias": 0.46760713483650207,
+      "radar_scale": -0.00421394008424528
+    },
+    {
+      "seed": 1039,
+      "mode": "predict",
+      "algorithm": "zemzev",
+      "baseline_sink": 0.015383539578288486,
+      "sink": 0.810390949550291,
+      "miss": 0.9115571903253044,
+      "v_lat": 0.4907603053595379,
+      "outcome": "landed",
+      "terminal_pass": false,
+      "overall_pass": false,
+      "checks": {
+        "horizontal_position_m": true,
+        "vertical_position_m": true,
+        "horizontal_velocity_m_s": true,
+        "vertical_velocity_m_s": false,
+        "compute_time": true,
+        "tilt": true,
+        "body_rate": true,
+        "fuel_reserve": true,
+        "settled_nominal": true
+      },
+      "entry_matched": true,
+      "intervention_time": null,
+      "contact_time": 465.63499999964904,
+      "radar_bias": 0.06220438424214531,
+      "radar_scale": 0.0024288400511668427
+    },
+    {
+      "seed": 1059,
+      "mode": "predict",
+      "algorithm": "zemzev",
+      "baseline_sink": 2.9592162337993724,
+      "sink": 2.9745973092381215,
+      "miss": 0.18565142199194115,
+      "v_lat": 0.44307293683961263,
+      "outcome": "landed",
+      "terminal_pass": false,
+      "overall_pass": false,
+      "checks": {
+        "horizontal_position_m": true,
+        "vertical_position_m": true,
+        "horizontal_velocity_m_s": true,
+        "vertical_velocity_m_s": false,
+        "compute_time": true,
+        "tilt": true,
+        "body_rate": true,
+        "fuel_reserve": true,
+        "settled_nominal": true
+      },
+      "entry_matched": true,
+      "intervention_time": null,
+      "contact_time": 465.9199999996488,
+      "radar_bias": -0.5782200658746798,
+      "radar_scale": 0.0012355308501900025
+    }
+  ]
+}

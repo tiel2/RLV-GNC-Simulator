@@ -1,0 +1,28 @@
+{
+  "seed": 1000,
+  "mode": "predict",
+  "algorithm": "zemzev",
+  "baseline_sink": 3.3953555159500337,
+  "sink": 3.3896670072684048,
+  "miss": 0.6997605095181759,
+  "v_lat": 0.4668591619253559,
+  "outcome": "landed",
+  "terminal_pass": false,
+  "overall_pass": false,
+  "checks": {
+    "horizontal_position_m": true,
+    "vertical_position_m": true,
+    "horizontal_velocity_m_s": true,
+    "vertical_velocity_m_s": false,
+    "compute_time": true,
+    "tilt": true,
+    "body_rate": true,
+    "fuel_reserve": true,
+    "settled_nominal": true
+  },
+  "entry_matched": true,
+  "intervention_time": null,
+  "contact_time": 465.3399999996493,
+  "radar_bias": 0.46760713483650207,
+  "radar_scale": -0.00421394008424528
+}

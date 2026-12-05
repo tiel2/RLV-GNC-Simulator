@@ -64,8 +64,8 @@ flights, both use position and velocity estimates from the Project~2
 navigation filter.
 
 The verification campaign contains 28 point-mass runs and 44 full flights.
-Both methods pass the nominal 3-DOF benchmark and the nominal 6-DOF
-SAOCOM-1A landing. In the point-mass case with an active upper thrust bound,
+Both methods pass the nominal 3-DOF benchmark and the reference-seed
+nominal 6-DOF SAOCOM-1A landing. In the point-mass case with an active upper thrust bound,
 PDG meets both terminal conditions; saturated ZEM/ZEV leaves a terminal
 speed error of 2.226~m/s (Table~\ref{tab:benchmark}).
 
@@ -75,6 +75,22 @@ or both first-contact speed limits. The two shortened-deadline flights tip
 after contact. Required horizontal speed is at most 1~m/s and downward
 speed is 1--2~m/s. These results use unlimited RCS nitrogen and include
 repeated conditions; the pass counts do not estimate a recovery probability.
+
+A separate Monte Carlo campaign (MC-1) varies only sensor and alignment
+seeds in 100 nominal SAOCOM-1A pairs. All 200 flights settle, but ZEM/ZEV
+meets every requirement in 25/100 and PDG in 26/100; only vertical contact
+speed fails. Radar-bias residuals closely track height error, and matched
+height-input interventions restore compliance in four representative
+flights. Sections~\ref{sec:mc1}--\ref{sec:mc1cause} give distributions and
+causal diagnostics. These findings identify a limitation of the current
+navigation--terminal-control integration, not an operational correction.
+
+MC-2 adds independent 1\% engine-thrust dispersion to the same 100 sensor
+seeds (Section~\ref{sec:mc2}). All flights settle; terminal passes are
+26/100 for ZEM/ZEV and 27/100 for PDG. PDG also exceeds the full-call time
+limit on six flights, leaving 26 overall passes for each method. Paired
+comparisons show individual threshold crossings despite similar aggregate
+contact-speed distributions. These data do not establish improved robustness.
 
 Two follow-up studies test planner and terminal-control changes. In a
 separate shortened-deadline comparison, the LCvx backend reduces maximum
@@ -1209,6 +1225,285 @@ gravity-only case and a combined case with gravity restored would be needed
 to isolate them. This single combined condition is not a Monte Carlo study.
 
 \clearpage
+\section{Monte Carlo assessment under nominal sensor uncertainty}\label{sec:mc1}
+MC-1 varies sensor and alignment seeds 1000--1099 in 100 matched
+SAOCOM-1A pairs (200 flights). Sensor error magnitudes and plant parameters
+remain nominal. Both laws retain legacy terminal control and unlimited
+RCS; PDG uses SLSQP with its existing 20~ms budget. All 100 pairs have
+identical landing-entry inputs. Eight CPU lanes run paired laws sequentially
+with single-thread BLAS. Executions and integrity checks report no errors.
+The original criteria are unchanged: contact below 1~m/s fails tracking
+of the specified $1.5\pm0.5$~m/s target, independently of post-contact
+settling (Table~\ref{tab:mc1results}).
+
+\begin{table}[!htb]\centering\small
+\caption{MC-1 results. Each method has 100 flights; terminal and overall
+pass flags coincide. The 95\% intervals are Wilson intervals for the
+pass proportion under the specified simulator and sensor model.}
+\label{tab:mc1results}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Assessment & ZEM/ZEV & PDG\\\midrule
+Terminal requirements satisfied & 25/100 & 26/100\\
+All assessment checks satisfied & 25/100 & 26/100\\
+Overall proportion, 95\% interval & 17.5--34.3\% & 18.4--35.4\%\\
+Post-contact settling & 100/100 & 100/100\\
+Downward contact speed below 1~m/s & 20/100 & 20/100\\
+Downward contact speed above 2~m/s & 55/100 & 54/100\\
+All checks other than vertical speed satisfied & 100/100 & 100/100\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.98\linewidth]{results/mc1/mc1_distributions_report.pdf}
+\caption{MC-1 empirical distributions from 100 sensor seeds per method.
+Dotted lines mark upper limits in (a), (b) and (d). In (c), shading marks
+the accepted 1--2~m/s band and the dotted line the 1.5~m/s target.
+Only vertical contact speed produces failed checks. Timing is measured on
+the host and does not advance the simulated plant during computation.}
+\label{fig:mc1distributions}\end{figure}
+
+\clearpage
+\section{Altitude error and terminal contact in MC-1}\label{sec:mc1cause}
+Both methods satisfy the horizontal criteria in every flight, whereas
+contact descent speed ranges from 0.015 to 4.340~m/s for ZEM/ZEV and
+0.083 to 4.348~m/s for PDG (Figure~\ref{fig:mc1distributions}).
+The same 25 seeds pass for both laws; one additional seed passes only for
+PDG and 74 fail for both. These results identify vertical contact accuracy
+as a shared limitation of the integrated implementation. They do not
+establish a general robustness ranking of the guidance laws.
+
+The terminal controller uses estimated clearance $\hat h$ and vertical
+velocity to compute the required net braking acceleration,
+\begin{equation}
+ a_{\mathrm{brake}}=
+ \frac{\hat v_z^2-v_{\mathrm{target}}^2}{2\max(\hat h,0.1\unit{m})},
+ \qquad \hat v_z<-v_{\mathrm{target}}.
+\end{equation}
+Overestimating clearance leaves more braking distance in the onboard model
+than exists physically. Underestimating clearance causes early braking;
+contact may then occur too slowly, or an early engine cutoff may leave a
+remaining fall that increases contact speed again.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.98\linewidth]{results/mc1/mc1_altitude_report.pdf}
+\caption{ZEM/ZEV altitude diagnostics for all 100 MC-1 seeds.
+(a) Actual radar bias minus the last logged precontact bias estimate versus
+estimated-minus-true CG height at contact; the dotted line is equality.
+(b) Contact speed versus height error. Markers identify contact below,
+within and above the unchanged 1--2~m/s band. Negative height error can
+produce either slow contact or an early cutoff followed by further descent.}
+\label{fig:mc1altitude}\end{figure}
+
+The radar-bias residual and contact height error have correlation 0.9976;
+their difference has RMS 0.025~m (Figure~\ref{fig:mc1altitude}a).
+The radar's modeled unit-to-unit bias has $\sigma=0.3$~m; the filter estimates
+this bias but retains a residual in these flights. For ZEM/ZEV, contact
+height error spans $-0.564$ to $+0.788$~m. This evidence links the sensor
+bias residual to clearance error, while the controller and cutoff logic
+explain the non-monotonic contact-speed response.
+
+In seed~1000, 0.02~s before contact, actual reference clearance is 0.068~m
+and its estimate is 0.491~m; contact follows at 3.395~m/s.
+Seed~1039 slows almost to rest near the surface and contacts at 0.015~m/s.
+Seed~1059 commands cutoff while reference clearance is still 0.495~m but
+estimated clearance is $-0.125$~m; it subsequently contacts at 2.959~m/s.
+The model's 0.15~s shutdown tail-off also affects the speed reached after
+an engine-off command. These are observed event histories, not a claim
+that the sign of height error alone determines every outcome.
+
+\clearpage
+\subsection*{Matched diagnostic intervention}
+To separate height-input sensitivity from other effects, four diagnostic
+flights reproduce the archived landing-entry state and estimated inputs,
+then replace only the vertical position supplied to flight software with
+its true value after entry into full terminal capture. The navigation
+filter, velocity input, engine dynamics and terminal controller are retained.
+Figure~\ref{fig:mc1diagnostic} and Table~\ref{tab:mc1diagnostic} show the results.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.98\linewidth]{results/mc1/mc1_diagnostic_report.pdf}
+\caption{Matched MC-1 diagnostic replays. Crosses show the archived contact
+speeds; circles show speeds after true-height input injection in terminal
+capture. Shading marks the unchanged acceptance band. All four diagnostic
+flights satisfy every overall check. Truth injection is used only to isolate
+a mechanism and is not an onboard implementation or validated redesign.}
+\label{fig:mc1diagnostic}\end{figure}
+
+\begin{table}[!htb]\centering\small
+\caption{Downward contact speeds in four matched diagnostic flights.}
+\label{tab:mc1diagnostic}
+\begin{tabular}{@{}llrrl@{}}\toprule
+Law & Seed & Original (m/s) & True-height input (m/s) & Overall\\\midrule
+ZEM/ZEV & 1000 & 3.395 & 1.531 & Pass\\
+ZEM/ZEV & 1039 & 0.015 & 1.511 & Pass\\
+ZEM/ZEV & 1059 & 2.959 & 1.488 & Pass\\
+PDG & 1000 & 3.441 & 1.510 & Pass\\\bottomrule
+\end{tabular}\end{table}
+
+These interventions support height error as a dominant contributor in the
+selected cases. They do not demonstrate a deployable correction or a
+successful redesign across all 100 seeds. All 200 baseline flights enter
+the shared terminal controller before contact, and PDG accepts all 13,603
+replanning attempts. No flight fails the computation-time criterion.
+Consequently, the measured MC-1 failures are not attributed to unavailable
+plans or call-time overruns.
+
+The idealized benchmark and reference-seed nominal successes remain valid.
+MC-1 shows that the current navigation--terminal-control integration does
+not maintain the specified contact-speed accuracy across the modeled sensor
+realizations. Its pass proportions describe this model and fixed configuration,
+not a real-vehicle recovery probability. They are reported separately from
+the 22-condition campaign. Original records and diagnostic replays are
+preserved; published tables, figures and scripts are in \code{results/mc1/}.
+
+\clearpage
+\section{Monte Carlo assessment with engine-thrust dispersion}\label{sec:mc2}
+MC-2 adds independent engine-force multipliers $k_{i,j}\sim
+\mathcal N(1,0.01^2)$ for nine engines to the same 100 sensor seeds as
+MC-1. Each sampled vector is fixed from liftoff through contact and shared
+by the two guidance methods. Onboard engine models remain nominal; all
+other settings and assessment criteria are unchanged. The existing propulsion
+model multiplies delivered force while retaining nominal flow-rate and Isp
+parameters. This is a thrust-model perturbation, not a complete stochastic
+engine model. All 200 executions and integrity checks complete without error;
+the two laws have identical landing-entry inputs within every MC-2 pair.
+The 900 sampled factors have mean 0.99856, sample standard deviation 0.00991,
+and range 0.96661--1.02697; draws are neither clipped nor recentered.
+
+\begin{table}[!htb]\centering\small
+\caption{Matched sensor-seed campaigns. Each column contains 100 flights.
+Time violations are flight counts and can overlap vertical-speed violations.}
+\label{tab:mc2results}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}\toprule
+& \multicolumn{2}{c}{ZEM/ZEV} & \multicolumn{2}{c}{PDG}\\
+Assessment & MC-1 & MC-2 & MC-1 & MC-2\\\midrule
+Terminal requirements satisfied & 25 & 26 & 26 & 27\\
+All assessment checks satisfied & 25 & 26 & 26 & 26\\
+Post-contact settling & 100 & 100 & 100 & 100\\
+Downward speed below 1~m/s & 20 & 20 & 20 & 19\\
+Downward speed above 2~m/s & 55 & 54 & 54 & 54\\
+Flights exceeding 20~ms full-call limit & 0 & 0 & 0 & 6\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.98\linewidth]{results/mc2/mc2_distributions_report.pdf}
+\caption{MC-1 and MC-2 distributions for the same 100 sensor seeds.
+(a) Downward contact speed with the unchanged 1--2~m/s band shaded.
+(b) Maximum full guidance-call time per flight; the dashed vertical line
+marks 20~ms. Dotted curves are MC-1 and solid curves MC-2.
+Thrust dispersion changes individual outcomes but leaves the contact-speed
+distributions similar; PDG acquires an additional host-time tail.}
+\label{fig:mc2distributions}\end{figure}
+
+All MC-2 flights satisfy the position, horizontal-speed, attitude, body-rate,
+propellant and settling criteria. ZEM/ZEV fails only vertical speed in 74
+flights. PDG fails vertical speed in 73 and computation time in six; five
+fail both checks. Seed~1005 satisfies PDG terminal criteria but exceeds the
+call-time limit, giving 27 terminal passes and 26 overall passes.
+The MC-2 overall-proportion Wilson 95\% intervals are 18.4--35.4\% for both
+methods. The one-flight changes do not establish improved robustness or a
+ranking between the methods.
+
+\clearpage
+\subsection*{Paired changes and sensitivity to thrust}
+A paired difference is defined as MC-2 minus MC-1 for the same sensor seed
+and guidance method. Thrust multipliers act during the whole mission, so
+these differences include altered landing-entry states and subsequent
+feedback response. Across the two campaigns the entries need not match.
+Figure~\ref{fig:mc2paired} relates contact-speed changes to the central engine,
+which supplies the landing burn; all nine engines are dispersed together.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=.98\linewidth]{results/mc2/mc2_paired_effect_report.pdf}
+\caption{Paired contact-speed change versus central-engine thrust deviation.
+Each panel contains 100 MC-1/MC-2 sensor-seed pairs. A positive ordinate
+means faster downward contact in MC-2. Correlations are $-0.692$ for ZEM/ZEV
+and $-0.784$ for PDG. These are associations in the full-flight experiment;
+the plot does not isolate the central engine from the eight other dispersed
+engines or from trajectory and navigation changes.}
+\label{fig:mc2paired}\end{figure}
+
+\begin{table}[!htb]\centering\small
+\caption{Same-seed overall assessment transitions from MC-1 to MC-2.}
+\label{tab:mc2transitions}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Transition & ZEM/ZEV & PDG\\\midrule
+Pass in both campaigns & 22 & 23\\
+Pass to fail & 3 & 3\\
+Fail to pass & 4 & 3\\
+Fail in both campaigns & 71 & 71\\\bottomrule
+\end{tabularx}\end{table}
+
+The small net change masks exchanges across the acceptance boundaries.
+For example, ZEM/ZEV seed~1007 changes from 1.908 to 2.251~m/s and loses
+its pass; seed~1010 changes from 2.052 to 1.794~m/s and gains a pass.
+For PDG, seed~1053 crosses the upper boundary from 1.880 to 2.001~m/s.
+These are threshold crossings under the unchanged criteria, not evidence
+that adding uncertainty improves the controller.
+
+The mean paired contact-speed change is $+0.053$~m/s for ZEM/ZEV and
+$+0.038$~m/s for PDG. The corresponding sample standard deviations are
+0.171 and 0.185~m/s; these describe sample spread, not confidence intervals. Landing
+propellant changes average $-5.53$ and $-4.97$~kg, with spreads 54.33 and
+53.96~kg; these data do not establish a systematic fuel benefit.
+Mission nitrogen demand changes by $+2.37\pm6.45$ and $+1.96\pm6.56$~kg.
+
+Paired changes in contact height-estimation error have RMS 0.018 and
+0.019~m, respectively. Thus the additional thrust dispersion changes the
+trajectory and terminal speed while leaving the sensor-seed-associated
+height errors broadly similar. Together with Section~\ref{sec:mc1cause},
+this supports treating residual altitude error and terminal control as a
+continuing qualification concern. The MC-1 true-height interventions have
+not been repeated across MC-2 and are not a validated correction for it.
+
+\clearpage
+\subsection*{Planner availability and computation time}
+Table~\ref{tab:mc2planner} separates planning attempts from full guidance
+calls and flight assessments. MC-2 has 13,580 attempts: 13,556 accepted and
+24 rejected by the measured flight compute budget. No attempt is classified
+as infeasible. At the rejected calls, the controller uses a previous plan
+16 times and ZEM/ZEV fallback eight times, during the transition to terminal
+capture. These counts do not by themselves identify the effect of fallback
+on contact speed.
+
+\begin{table}[!htb]\centering\small
+\caption{Archived PDG planning and timing populations in MC-1 and MC-2.
+The two campaigns run on the same host configuration in separate sessions;
+measured host timing can vary with scheduling and load.}
+\label{tab:mc2planner}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Observable & MC-1 & MC-2\\\midrule
+Replanning attempts & 13,603 & 13,580\\
+Accepted equality-minimum plans & 13,603 & 13,552\\
+Accepted numerical constrained plans & 0 & 4\\
+Planner-attempt timeouts & 0 & 24\\
+Infeasible attempts & 0 & 0\\
+Full guidance calls exceeding 20~ms & 0 & 24\\
+Flights with a full-call time violation & 0 & 6\\
+Maximum full-call time (ms) & 8.14 & 51.04\\\bottomrule
+\end{tabularx}\end{table}
+
+Of the 24 rejected attempts, five return numerical candidates that pass the
+independent trajectory checks but arrive after the compute budget; the
+other 19 do not establish a checked solution before the budget expires.
+This distinguishes a late result from a physically unreachable endpoint.
+The newly visited states also produce four accepted numerical constrained
+plans, whereas MC-1 uses the equality-minimum path throughout. Faster or
+slower host execution may change which plans are accepted; computation
+latency does not advance the simulated plant clock.
+
+The main physical outcome remains settling in every flight, with most
+terminal misses confined to vertical contact speed. The MC-2 timing tail
+is an additional implementation limitation, reported separately from that
+speed error. The results establish performance for the stated thrust
+sampling model and 100 sensor seeds. They do not imply insensitivity to
+larger, correlated or time-varying thrust errors, nor a real-vehicle landing
+probability. In particular, independent per-engine variation differs from
+the earlier \code{thrust_low} case, which reduces all engines together.
+Published inputs, paired differences, planner events and plotting scripts
+are in \code{results/mc2/}; the 22-condition campaign and the two Monte Carlo
+campaigns retain separate denominators.
+
+\clearpage
 \section{First-contact accuracy and propellant use}
 The totals in Table~\ref{tab:contact} are from the SAOCOM-1A
 seed~0 pair. Landing guidance started at 436.46~s. First contact occurred at 465.93~s for ZEM/ZEV and 465.94~s for PDG.
@@ -1325,7 +1620,9 @@ Active upper thrust bound & Terminal position error 1.030~m and speed error 2.22
 Unreachable 1~s horizon & Terminal position error 964.800~m. & Rejects the endpoint as infeasible; no trajectory returned.\\\addlinespace
 Nominal flight accuracy & Horizontal miss 1.068~m; downward speed 1.347~m/s. All checks pass. & Horizontal miss 1.169~m; downward speed 1.416~m/s. All checks pass.\\\addlinespace
 Nominal landing propellant & 7,756.673~kg consumed through first contact. & 7,757.225~kg consumed through first contact.\\\addlinespace
-Full-flight overall passes & 11/22. & 12/22.\\\addlinespace
+Fixed-condition overall passes & 11/22. & 12/22.\\\addlinespace
+MC-1 overall passes & 25/100; all failures in vertical speed. & 26/100; all failures in vertical speed.\\\addlinespace
+MC-2 terminal / overall passes & 26/100 / 26/100. & 27/100 / 26/100; six flights exceed the time limit.\\\addlinespace
 Nominal full-call latency & Median 0.178~ms; maximum 0.261~ms. & Median 0.189~ms; maximum 5.160~ms.\\\addlinespace
 Campaign calls above 20~ms & 0 of 32,377 calls. & 45 of 32,375 calls.\\\bottomrule
 \end{tabularx}
@@ -1338,9 +1635,13 @@ not a flight-computer timing guarantee.
 
 PDG's clearest measured advantage is terminal targeting with an active
 thrust limit. The nominal flight gives similar accuracy and propellant
-use for both methods. Their full-flight pass counts differ only in
+use for both methods. In the fixed 22-condition campaign, their pass counts differ only in
 \code{floor_5s}; this difference does not establish a robustness ranking.
-Both methods still fail the sea-recovery speed criteria and the shortened
+In MC-1, both methods settle on every seed but most flights miss vertical
+contact-speed accuracy (Section~\ref{sec:mc1cause}). MC-2 gives similar contact-speed distributions while introducing PDG
+compute-budget rejections (Section~\ref{sec:mc2}). The shared capture
+controller and residual altitude error limit inference about the separate
+guidance laws. Both methods still fail the sea-recovery speed criteria and the shortened
 deadline. The campaign does not establish a general fuel-saving advantage
 for either method.
 
@@ -1392,6 +1693,53 @@ The last command requests all 44 flight jobs. Omitting a global seed
 keeps the case-specific assignments. For execution errors read
 \code{execution.log} and the run manifest. For completed flights inspect
 the failed assessment checks before interpreting averages.
+\section{MC-1 execution and figure reproduction}
+From \code{simulator/}, the following command generates the 200 MC-1 jobs
+with seeds 1000--1099, records their source and settings, and postprocesses
+saved flights. Select a fresh output directory.
+\begin{verbatim}
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python -m analysis.project3_mc1 \
+  --output build/mc1_repeat --workers 8
+.venv/bin/python ../reports/project3/results/mc1/publish.py \
+  build/mc1_repeat --output build/mc1_repeat/tables
+.venv/bin/python ../reports/project3/results/mc1/plot_report.py
+\end{verbatim}
+The final command redraws the three report figures from the published
+MC-1 data, without a flight rerun. The report's measured campaign is stored
+locally at \code{build/mc1_100_20261204}; its source snapshot, job manifests
+and raw histories are retained there. Published \code{results/mc1/flights.csv}
+contains every flight, \code{paired_results.csv} identifies matched outcomes,
+and \code{summary.json} records intervals, distributions and provenance.
+The \code{failure_analysis/} directory contains the diagnostic inputs,
+replay results and analysis scripts. These diagnostic flights are excluded
+from the 200 baseline trials.
+
+\section{MC-2 execution and paired comparison}
+MC-2 separates preparation from execution. From \code{simulator/}, first
+freeze the 100 thrust vectors with master seed 20261204 and sensor seeds
+1000--1099. Preparation checks the existing MC-1 source files and settings;
+the MC-1 campaign must be available locally. Execute without changing source
+files between these commands.
+\begin{verbatim}
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python -m analysis.project3_mc2 prepare \
+  --output build/mc2_repeat --workers 8
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python -m analysis.project3_mc2 run \
+  --campaign build/mc2_repeat
+.venv/bin/python ../reports/project3/results/mc2/publish.py \
+  build/mc2_repeat --output build/mc2_repeat/tables
+.venv/bin/python ../reports/project3/results/mc2/analyze_report.py
+\end{verbatim}
+The final command regenerates report figures and additional diagnostics
+from the archived campaign and published data; it does not rerun flights.
+The measured input campaign is \code{build/mc2_100_prepared_20261204}.
+Published \code{results/mc2/samples.csv} contains the frozen engine vectors;
+\code{mc1_comparison.csv} contains all 200 paired differences; and
+\code{planner_rejections.csv} records the 24 rejected attempts and selected
+command sources. Timing measurements remain specific to each archived run.
+
 \section{Data files and figure reproduction}
 The measured campaign is \code{7620cc3906744186bc1d0ff12173a843}. All 44 full-flight records use unlimited nitrogen; the 28 point-mass jobs model translation only. The full-flight CSV identifies each mission, law, seed, supply, campaign, analysis and source hash.
 
@@ -1441,6 +1789,16 @@ The measured consumption quantifies simulated demand. A vehicle with a
 finite tank would need an independent inventory and authority assessment.
 Section~\ref{sec:redesignpriorities} relates these observations to proposed
 changes and the evidence still needed to evaluate them.
+
+MC-1 adds 100 sensor-seed pairs under nominal model settings. Its
+height-input diagnostics identify sensitivity to residual altitude error
+in the shared terminal controller (Section~\ref{sec:mc1cause}). Radar-bias
+calibration and observability, followed by terminal control accounting for
+clearance uncertainty and shutdown lag, require further evaluation without
+truth-state input. The original assessment criteria remain unchanged. MC-2 retains similar
+contact-speed distributions under the sampled engine dispersion but adds
+measured PDG timing violations (Section~\ref{sec:mc2}). These results leave
+both terminal accuracy and time-budget handling as qualification tasks.
 
 \section{Further work}\label{sec:futurework}
 The case file fixes perturbations before execution. Representative cases
@@ -1853,7 +2211,11 @@ direction), \ref{fig:zem} (ZEM/ZEV), \ref{fig:errors} (terminal errors),
 margins), and \ref{fig:time} (computation time).
 Figures~\ref{fig:upperbound} and~\ref{fig:navcapture} give the active-bound
 and navigation-error diagnostics. Table~\ref{tab:guidancecomparison}
-consolidates the method comparison. Sections~\ref{sec:futurework}
+consolidates the method comparison. Figures~\ref{fig:mc1distributions}--\ref{fig:mc1diagnostic}
+report MC-1 and matched altitude diagnostics. Section~\ref{sec:mc2} and
+Figures~\ref{fig:mc2distributions}--\ref{fig:mc2paired} add MC-2 and its
+paired thrust-sensitivity assessment.
+Sections~\ref{sec:futurework}
 and~\ref{sec:redesignpriorities} describe unverified changes and further
 qualification work.
 

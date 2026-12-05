@@ -1,0 +1,3 @@
+algorithm,n,terminal_passes,overall_passes,ci95_low,ci95_high,failed_checks
+zemzev,100,25,25,0.17545211362287672,0.34304463548061603,"{""vertical_velocity_m_s"": 75}"
+pdg,100,26,26,0.18404698464748132,0.3537098944918718,"{""vertical_velocity_m_s"": 74}"

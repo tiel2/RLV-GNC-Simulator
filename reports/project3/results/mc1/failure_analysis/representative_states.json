@@ -1,0 +1,60 @@
+[
+  {
+    "seed": 1000,
+    "sink": 3.3953555159500337,
+    "last_before_contact": 0.01999999999998181,
+    "last_true_clearance": 0.06843083686751683,
+    "last_estimated_clearance": 0.4910050450933596,
+    "last_true_sink": 3.6201905645535395,
+    "last_estimated_sink": 3.6376611747551193,
+    "last_thrust_delivered": 755868.9909938072,
+    "last_cutoff_reason": null
+  },
+  {
+    "seed": 1039,
+    "sink": 0.015383539578288486,
+    "last_before_contact": 0.014999999999986358,
+    "last_true_clearance": 0.005685497002421158,
+    "last_estimated_clearance": -0.1388036972986626,
+    "last_true_sink": 0.007324859118465318,
+    "last_estimated_sink": 0.021469355977096868,
+    "last_thrust_delivered": 352030.92641332746,
+    "last_cutoff_reason": "near_deck_slow_descent",
+    "cut_before_contact": 0.07499999999993179,
+    "cut_true_clearance": 0.010235890429278527,
+    "cut_estimated_clearance": -0.13293827335450104,
+    "cut_true_sink": 0.17091342324984143,
+    "cut_estimated_sink": 0.19125319258770498,
+    "cut_thrust_delivered": 559032.2992470672,
+    "cut_cutoff_reason": "near_deck_slow_descent"
+  },
+  {
+    "seed": 1059,
+    "sink": 2.9592162337993724,
+    "last_before_contact": 0.014999999999986358,
+    "last_true_clearance": 0.04715338938925839,
+    "last_estimated_clearance": -0.5603258069785291,
+    "last_true_sink": 2.8122944248490835,
+    "last_estimated_sink": 2.813077621997521,
+    "last_thrust_delivered": 0.0,
+    "last_cutoff_reason": "near_deck_slow_descent",
+    "cut_before_contact": 0.4549999999995862,
+    "cut_true_clearance": 0.49457919327279853,
+    "cut_estimated_clearance": -0.12530773728939693,
+    "cut_true_sink": 0.25699751893475464,
+    "cut_estimated_sink": 0.27704238836394507,
+    "cut_thrust_delivered": 572840.1405912592,
+    "cut_cutoff_reason": "near_deck_slow_descent"
+  },
+  {
+    "seed": 1002,
+    "sink": 1.3983038039286975,
+    "last_before_contact": 0.0049999999999954525,
+    "last_true_clearance": 0.012968380626539044,
+    "last_estimated_clearance": -0.007857916902164419,
+    "last_true_sink": 1.4490406775230997,
+    "last_estimated_sink": 1.4764885779452606,
+    "last_thrust_delivered": 718824.3347571981,
+    "last_cutoff_reason": null
+  }
+]
