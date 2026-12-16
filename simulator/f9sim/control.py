@@ -184,12 +184,14 @@ class Allocator:
         cl = self.cl
         lx = cl.x_g - x_cg
         active = cl.active
+        center_request = (0.0, 0.0)
         if thrust > 1.0 and active:
             # pitch/yaw: lateral force F with M_y = -lx F_z, M_z = lx F_y
             Fy = res[2] / lx
             Fz = -res[1] / lx
-            gy = max(-cl.gimbal_max, min(cl.gimbal_max, Fy / thrust))
-            gz = max(-cl.gimbal_max, min(cl.gimbal_max, Fz / thrust))
+            center_request = (Fy / thrust, Fz / thrust)
+            gy = max(-cl.gimbal_max, min(cl.gimbal_max, center_request[0]))
+            gz = max(-cl.gimbal_max, min(cl.gimbal_max, center_request[1]))
             res[1] += lx * gz * thrust
             res[2] -= lx * gy * thrust
             outer = [i for i in active if i > 0]
@@ -225,7 +227,7 @@ class Allocator:
         lim = self.rcs.limits(x_cg) if self.rcs_enabled else (0.0, 0.0, 0.0)
         rcs = tuple(max(-l, min(l, r)) for r, l in zip(res, lim))
         self.rcs.cmd = rcs if any(abs(v) > 1.0 for v in rcs) else (0.0, 0.0, 0.0)
-        self.last = {"rcs": rcs, "fins": list(self.fin_cmd)}
+        self.last = {"rcs": rcs, "fins": list(self.fin_cmd), "center_gimbal_request_rad": center_request}
         return rcs
 
     def step_fins(self, dt, t=0.0):

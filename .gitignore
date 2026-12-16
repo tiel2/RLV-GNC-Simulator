@@ -1,0 +1,5 @@
+# Project 4 deliverable PDFs and course handouts kept outside Git.
+/reports/project4/*.pdf
+
+# Local presentation draft.
+/reports/project3/RLV GNC project 3 presentaion (draft).pdf

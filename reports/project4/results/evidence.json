@@ -1,0 +1,902 @@
+{
+  "schema_version": 1,
+  "reference_sha256": "0e9f9c948fd27aa0c4051e401c81cb48d9e1753d8a2da945a100b4e6b1aa56b9",
+  "planned_window_s": [
+    0.0,
+    29.17999999997346
+  ],
+  "common_window_s": [
+    0.0,
+    28.99499999997363
+  ],
+  "runs": [
+    {
+      "case": "nominal",
+      "controller": "baseline",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 29.17999999997346,
+        "mission_time_s": 465.63999999964904,
+        "reason": "engine_cutoff",
+        "early": false
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.37833366702001575,
+          "max_deg": 1.66579873173608,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.0268537048289843,
+          "max_deg": 6.3239624195127,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 4.083783780994802,
+        "saturation": {
+          "angle": {
+            "seconds": 0.07999999999992724,
+            "fraction": 0.0027590963959303327
+          },
+          "rate": {
+            "seconds": 1.0978034709834503,
+            "fraction": 0.03786182000291253
+          },
+          "any": {
+            "seconds": 1.0978034709834503,
+            "fraction": 0.03786182000291253
+          }
+        }
+      },
+      "max_commanded_gimbal_deg": 5.0,
+      "touchdown": {
+        "miss_m": 1.1692113576533814,
+        "horizontal_speed_m_s": 0.4465478253589266,
+        "sink_speed_m_s": 1.4163358399923824
+      },
+      "source_sha256": {
+        "landing_control.json": "66eced1ac96532e44a75b9f3f54f6a5e15c790d0376b729292cff55f91559900",
+        "settings.json": "87b0e558daf68784d2a5388067818c1621ff423c39b8899bf534585329ef809f",
+        "flight_summary.json": "af22510f9f43a4ffdbdc46f2e8e13713fbb820690149891ac89b4e75bf600e78"
+      }
+    },
+    {
+      "case": "nominal",
+      "controller": "lqr",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 29.054999999973575,
+        "mission_time_s": 465.51499999964915,
+        "reason": "first_contact",
+        "early": true
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.34860452490899285,
+          "max_deg": 2.0260879984232454,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.2456085545158986,
+          "max_deg": 6.692079129849904,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 4.2630127979709584,
+        "saturation": {
+          "angle": {
+            "seconds": 1.7199999999984357,
+            "fraction": 0.059320572512502154
+          },
+          "rate": {
+            "seconds": 6.3045679099769165,
+            "fraction": 0.21743638247913952
+          },
+          "any": {
+            "seconds": 6.3045679099769165,
+            "fraction": 0.21743638247913952
+          }
+        }
+      },
+      "max_commanded_gimbal_deg": 5.0,
+      "touchdown": {
+        "miss_m": 0.6180434178860622,
+        "horizontal_speed_m_s": 0.512359038488961,
+        "sink_speed_m_s": 1.1588016413135864
+      },
+      "source_sha256": {
+        "landing_control.json": "5eebe52bd1078977b9917c02dad535e3c6aaee3470bd61074a47d844877c6410",
+        "settings.json": "4395f56016ff7f3857d4bda42246d9f64f21dd7fd1cac15c213916605a1a2c00",
+        "flight_summary.json": "1381675541704253f3186ad2eec87fe15685dc91a41db723d99774681a7f6e3a"
+      }
+    },
+    {
+      "case": "nominal",
+      "controller": "mpc",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 28.99499999997363,
+        "mission_time_s": 465.4549999996492,
+        "reason": "first_contact",
+        "early": true
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.40403589142553054,
+          "max_deg": 2.0776853784635807,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.3370934729945188,
+          "max_deg": 6.362430130868444,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 4.5182314942009425,
+        "saturation": {
+          "angle": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          },
+          "rate": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          },
+          "any": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          }
+        }
+      },
+      "mpc": {
+        "attempts": 1443,
+        "accepted": 1443,
+        "fallback_count": 0,
+        "over_budget_count": 0,
+        "statuses": {
+          "Solved": 1443
+        },
+        "qp_wall_time": {
+          "median_ms": 0.2385396510362625,
+          "p95_ms": 0.3077184781432152,
+          "p99_ms": 0.3493661433458328,
+          "max_ms": 0.57930126786232
+        },
+        "solver_wall_time": {
+          "median_ms": 0.18124189227819443,
+          "p95_ms": 0.25033690035343165,
+          "p99_ms": 0.27453573420643795,
+          "max_ms": 0.4162909463047981
+        },
+        "non_mpc_cycle_wall_time": {
+          "median_ms": 2.7028005570173264,
+          "p95_ms": 3.4867159090936184,
+          "p99_ms": 3.859623093158004,
+          "max_ms": 71.70891296118498
+        },
+        "control_cycle_wall_time": {
+          "median_ms": 2.944551408290863,
+          "p95_ms": 3.7780684418976307,
+          "p99_ms": 4.115937091410159,
+          "max_ms": 71.94611243903637
+        },
+        "cycles_over_period": 1,
+        "accepted_with_predicted_angle_limit_active": 12,
+        "accepted_with_predicted_rate_limit_active": 292,
+        "accepted_with_realized_angle_limit_active": 0,
+        "accepted_with_realized_rate_limit_active": 0,
+        "max_accepted_allocation_error_rad": 1.3877787807814457e-17
+      },
+      "max_commanded_gimbal_deg": 4.8309522244265555,
+      "touchdown": {
+        "miss_m": 3.8509655858256533,
+        "horizontal_speed_m_s": 0.5779021008023403,
+        "sink_speed_m_s": 1.7610819901742516
+      },
+      "source_sha256": {
+        "landing_control.json": "5c3bfb27557fe3760826c879132c9356eac5d3e21dc193a2984fbb3392c94f15",
+        "settings.json": "143b485af6fbcb6d1b58f68320396680d2c38a5f5949b3a87e4125570e83d262",
+        "flight_summary.json": "d093ef923f12faac35d6155f6230f5e0f5331d9d67e5697fb0416c2b995e9e99"
+      }
+    },
+    {
+      "case": "tvc_rate_limit",
+      "controller": "baseline",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 29.17999999997346,
+        "mission_time_s": 465.63999999964904,
+        "reason": "engine_cutoff",
+        "early": false
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.38086781486523724,
+          "max_deg": 1.668285605771314,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.043630815282235,
+          "max_deg": 5.255688910952164,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 3.339037749744065,
+        "saturation": {
+          "angle": {
+            "seconds": 0.4399999999995998,
+            "fraction": 0.01517503017761683
+          },
+          "rate": {
+            "seconds": 2.2071857604917553,
+            "fraction": 0.07612297846158865
+          },
+          "any": {
+            "seconds": 2.2071857604917553,
+            "fraction": 0.07612297846158865
+          }
+        }
+      },
+      "max_commanded_gimbal_deg": 5.0,
+      "touchdown": {
+        "miss_m": 1.3433468705100173,
+        "horizontal_speed_m_s": 0.1836399272419012,
+        "sink_speed_m_s": 1.3751350011549524
+      },
+      "source_sha256": {
+        "landing_control.json": "8eece6143dcc1256e0c60962930d8f284cfc6d662b47b317e47b9b28c89fdbf5",
+        "settings.json": "13bccbef64c94a994fef89c43b0bd0b5c2749ea39921f89f5b50871721d095e2",
+        "flight_summary.json": "0b1571d8c23d869513f6a290b0dfcf56f2da5a3cb65a41174b2be56655b76bdc"
+      }
+    },
+    {
+      "case": "tvc_rate_limit",
+      "controller": "lqr",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 29.17999999997346,
+        "mission_time_s": 465.63999999964904,
+        "reason": "engine_cutoff",
+        "early": false
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.41520541162448055,
+          "max_deg": 1.649074085191867,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.2277759339843701,
+          "max_deg": 4.9270136805538645,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 3.391176132505606,
+        "saturation": {
+          "angle": {
+            "seconds": 2.199999999997999,
+            "fraction": 0.07587515088808415
+          },
+          "rate": {
+            "seconds": 8.06048046260394,
+            "fraction": 0.2779955324232202
+          },
+          "any": {
+            "seconds": 8.06048046260394,
+            "fraction": 0.2779955324232202
+          }
+        }
+      },
+      "max_commanded_gimbal_deg": 5.0,
+      "touchdown": {
+        "miss_m": 1.1048907977966436,
+        "horizontal_speed_m_s": 0.5829870088646686,
+        "sink_speed_m_s": 0.14765886745283896
+      },
+      "source_sha256": {
+        "landing_control.json": "24a74059c2ce8f142aa44b5cfc71a506602cf1a3e740e935aa040f9af8f2fa94",
+        "settings.json": "591da5ce4c1b00c59278348d559b9c2f02e42260628c58f52170ebf1a280a145",
+        "flight_summary.json": "eb29d79130a2ee06ce1056b59ff95418bbccd305cec04a74d8141d4af6e1c33f"
+      }
+    },
+    {
+      "case": "tvc_rate_limit",
+      "controller": "mpc",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 29.144999999973493,
+        "mission_time_s": 465.60499999964907,
+        "reason": "first_contact",
+        "early": true
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.3379528954532409,
+          "max_deg": 1.2781059258572727,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.0505817022961437,
+          "max_deg": 4.383578560098676,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 2.956431052469354,
+        "saturation": {
+          "angle": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          },
+          "rate": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          },
+          "any": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          }
+        }
+      },
+      "mpc": {
+        "attempts": 1451,
+        "accepted": 1451,
+        "fallback_count": 0,
+        "over_budget_count": 0,
+        "statuses": {
+          "Solved": 1451
+        },
+        "qp_wall_time": {
+          "median_ms": 0.23835990577936172,
+          "p95_ms": 0.306770671159029,
+          "p99_ms": 0.35047996789216995,
+          "max_ms": 0.5316305905580521
+        },
+        "solver_wall_time": {
+          "median_ms": 0.18348079174757004,
+          "p95_ms": 0.25169504806399345,
+          "p99_ms": 0.267744529992342,
+          "max_ms": 0.3893803805112839
+        },
+        "non_mpc_cycle_wall_time": {
+          "median_ms": 2.670072019100189,
+          "p95_ms": 3.492372576147318,
+          "p99_ms": 3.9123576134443283,
+          "max_ms": 67.19981133937836
+        },
+        "control_cycle_wall_time": {
+          "median_ms": 2.912442199885845,
+          "p95_ms": 3.7680533714592457,
+          "p99_ms": 4.193287342786789,
+          "max_ms": 67.43565108627081
+        },
+        "cycles_over_period": 1,
+        "accepted_with_predicted_angle_limit_active": 0,
+        "accepted_with_predicted_rate_limit_active": 335,
+        "accepted_with_realized_angle_limit_active": 0,
+        "accepted_with_realized_rate_limit_active": 0,
+        "max_accepted_allocation_error_rad": 6.938893903907228e-18
+      },
+      "max_commanded_gimbal_deg": 3.1948123174941596,
+      "touchdown": {
+        "miss_m": 2.9440322775173637,
+        "horizontal_speed_m_s": 0.09084573957004018,
+        "sink_speed_m_s": 0.4285899878363397
+      },
+      "source_sha256": {
+        "landing_control.json": "923d792e8b9d11ca4ba3def8d1ad7eda0ee48598a1d5ef78b91d7c4a912a5ed4",
+        "settings.json": "82cef719337b7518384acdd6e20de76c9190ab50b67fd503c691c7b14c293834",
+        "flight_summary.json": "904162a8c31ec086670fe388a2549aea4158f82019c44fb54892679471f159f1"
+      }
+    },
+    {
+      "case": "inertia_mismatch",
+      "controller": "baseline",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 29.17999999997346,
+        "mission_time_s": 465.63999999964904,
+        "reason": "engine_cutoff",
+        "early": false
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.38712467997664574,
+          "max_deg": 1.680357672164629,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.061728845047041,
+          "max_deg": 6.682094060713535,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 4.295245201016359,
+        "saturation": {
+          "angle": {
+            "seconds": 0.09999999999990905,
+            "fraction": 0.003448870494912916
+          },
+          "rate": {
+            "seconds": 0.9473114356140222,
+            "fraction": 0.03267154459785769
+          },
+          "any": {
+            "seconds": 0.9473114356140222,
+            "fraction": 0.03267154459785769
+          }
+        }
+      },
+      "max_commanded_gimbal_deg": 5.0,
+      "touchdown": {
+        "miss_m": 1.201852681801084,
+        "horizontal_speed_m_s": 0.4480857626541919,
+        "sink_speed_m_s": 1.1944481062402799
+      },
+      "source_sha256": {
+        "landing_control.json": "3fd8cd9b4c5792c3cd2a1696b17c5e22c96ccfc839fa288b0f7e69d4433e4c1e",
+        "settings.json": "0b02826b6703c784c5ed52fea2db7a09f02cf4f29784909d0d1fee89743dbb97",
+        "flight_summary.json": "71f735a91c01f316b27bed8796983e18763c7da992cd7e23a1acf9951980264d"
+      }
+    },
+    {
+      "case": "inertia_mismatch",
+      "controller": "lqr",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 29.054999999973575,
+        "mission_time_s": 465.51499999964915,
+        "reason": "first_contact",
+        "early": true
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.37010224085359744,
+          "max_deg": 2.01043761642728,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.262711732100249,
+          "max_deg": 6.580137421211764,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 4.452752415637941,
+        "saturation": {
+          "angle": {
+            "seconds": 1.679999999998472,
+            "fraction": 0.05794102431453699
+          },
+          "rate": {
+            "seconds": 6.163761268246408,
+            "fraction": 0.21258014375761386
+          },
+          "any": {
+            "seconds": 6.163761268246408,
+            "fraction": 0.21258014375761386
+          }
+        }
+      },
+      "max_commanded_gimbal_deg": 5.0,
+      "touchdown": {
+        "miss_m": 0.60860235651151,
+        "horizontal_speed_m_s": 0.42852052041143956,
+        "sink_speed_m_s": 1.161009706280743
+      },
+      "source_sha256": {
+        "landing_control.json": "222ff17bc363f2fed473bc26693b95803b979123d190aaf024730b4de4615844",
+        "settings.json": "2416b099751c86e12b5ea9d1eddfdc0382434420f4cdd770e983a44ece2e2d4c",
+        "flight_summary.json": "818e4160db5ee057e38a14a4bbb0471469a020d6ff6a428595ce8a11432c2c8b"
+      }
+    },
+    {
+      "case": "inertia_mismatch",
+      "controller": "mpc",
+      "outcome": "landed",
+      "actual_end": {
+        "elapsed_s": 29.00499999997362,
+        "mission_time_s": 465.4649999996492,
+        "reason": "first_contact",
+        "early": true
+      },
+      "metrics": {
+        "scored_duration_s": 28.99499999997363,
+        "body_axis": {
+          "rms_deg": 0.4189178740189152,
+          "max_deg": 2.0236175798006055,
+          "observed_s": 28.99499999997363
+        },
+        "thrust_direction": {
+          "rms_deg": 1.2948930248031472,
+          "max_deg": 5.948595130023018,
+          "observed_s": 28.854999999973757
+        },
+        "max_actual_gimbal_deg": 4.399165895708555,
+        "saturation": {
+          "angle": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          },
+          "rate": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          },
+          "any": {
+            "seconds": 0.0,
+            "fraction": 0.0
+          }
+        }
+      },
+      "mpc": {
+        "attempts": 1444,
+        "accepted": 1444,
+        "fallback_count": 0,
+        "over_budget_count": 0,
+        "statuses": {
+          "Solved": 1444
+        },
+        "qp_wall_time": {
+          "median_ms": 0.23645488545298576,
+          "p95_ms": 0.3055411390960216,
+          "p99_ms": 0.3568545635789629,
+          "max_ms": 1.2932708486914635
+        },
+        "solver_wall_time": {
+          "median_ms": 0.1820102334022522,
+          "p95_ms": 0.2484684810042381,
+          "p99_ms": 0.2692078985273837,
+          "max_ms": 1.1965809389948845
+        },
+        "non_mpc_cycle_wall_time": {
+          "median_ms": 2.6780772022902966,
+          "p95_ms": 3.48014123737812,
+          "p99_ms": 4.0705880615860215,
+          "max_ms": 60.95573678612709
+        },
+        "control_cycle_wall_time": {
+          "median_ms": 2.9225870966911316,
+          "p95_ms": 3.743346082046628,
+          "p99_ms": 4.3103751819580784,
+          "max_ms": 61.19365617632866
+        },
+        "cycles_over_period": 1,
+        "accepted_with_predicted_angle_limit_active": 12,
+        "accepted_with_predicted_rate_limit_active": 267,
+        "accepted_with_realized_angle_limit_active": 0,
+        "accepted_with_realized_rate_limit_active": 0,
+        "max_accepted_allocation_error_rad": 1.3877787807814457e-17
+      },
+      "max_commanded_gimbal_deg": 4.901905844779449,
+      "touchdown": {
+        "miss_m": 3.897200169873568,
+        "horizontal_speed_m_s": 0.6856912848458387,
+        "sink_speed_m_s": 1.6440708679900078
+      },
+      "source_sha256": {
+        "landing_control.json": "6379439ad5675b0cafa3d97ba2ce698f36e6612050162df6a828c101b42cc5bd",
+        "settings.json": "a6cc349c065e22ba8df4ed3399cb13e4eec2e951e139f5889ae71b08eceb2c2e",
+        "flight_summary.json": "be7d4e3fc6f0da5553957058908a712ce0bac12d75a294b9a45b88b972fcfd9b"
+      }
+    }
+  ],
+  "mission": "saocom1a",
+  "seed": 0,
+  "online": {
+    "common_window_s": [
+      0.0,
+      28.87499999997374
+    ],
+    "runs": {
+      "baseline": {
+        "outcome": "landed",
+        "miss_m": 1.1936779345468087,
+        "horizontal_speed_m_s": 0.4131523059841961,
+        "sink_speed_m_s": 1.3779842833107163,
+        "assessment": {
+          "errors": {
+            "horizontal_position_m": 1.1936779345468087,
+            "vertical_position_m": 0.0004592482492636306,
+            "horizontal_velocity_m_s": 0.4131523059841961,
+            "vertical_velocity_m_s": 0.12201571668928368
+          },
+          "target_velocity_enu_m_s": [
+            0.0,
+            0.0,
+            -1.5
+          ],
+          "max_guidance_call_ms": 56.34553264826536,
+          "checks": {
+            "horizontal_position_m": true,
+            "vertical_position_m": true,
+            "horizontal_velocity_m_s": true,
+            "vertical_velocity_m_s": true,
+            "compute_time": false,
+            "tilt": true,
+            "body_rate": true,
+            "fuel_reserve": true,
+            "settled_nominal": true
+          },
+          "terminal_pass": true,
+          "pass": false
+        },
+        "pdg_attempts": 136,
+        "pdg_accepted": 135,
+        "common_tracking": {
+          "scored_duration_s": 28.87499999997374,
+          "body_axis": {
+            "rms_deg": 0.3787390818942564,
+            "max_deg": 1.5561543972707517,
+            "observed_s": 28.87499999997374
+          },
+          "thrust_direction": {
+            "rms_deg": 0.9744267931817527,
+            "max_deg": 6.113462207565367,
+            "observed_s": 28.734999999973866
+          },
+          "max_actual_gimbal_deg": 3.641696185190704,
+          "saturation": {
+            "angle": {
+              "seconds": 0.07999999999992724,
+              "fraction": 0.0027705627705627706
+            },
+            "rate": {
+              "seconds": 0.91638687534649,
+              "fraction": 0.031736342003370506
+            },
+            "any": {
+              "seconds": 0.91638687534649,
+              "fraction": 0.031736342003370506
+            }
+          }
+        },
+        "source_sha256": {
+          "landing_control.json": "c1a95c4343a42a6087267e5bfe1a27568b2f12f4f356234e33f40c69d44e3871",
+          "flight_summary.json": "6f48fd1c3fcc8d0e3a7ff8afc5da1f8f610713a65a2bb396af2f4bd783d4c0b1",
+          "pdg_events.json": "cbe578c69e5d215487fb4903eefaf8c2eea7d2663a2c76442ada71aef1e3f53c"
+        }
+      },
+      "baseline_repeat": {
+        "outcome": "landed",
+        "miss_m": 1.1692113576533814,
+        "horizontal_speed_m_s": 0.44654782535120463,
+        "sink_speed_m_s": 1.4163358399922397,
+        "assessment": {
+          "errors": {
+            "horizontal_position_m": 1.1692113576533814,
+            "vertical_position_m": 0.005162647296334589,
+            "horizontal_velocity_m_s": 0.44654782535120463,
+            "vertical_velocity_m_s": 0.08366416000776034
+          },
+          "target_velocity_enu_m_s": [
+            0.0,
+            0.0,
+            -1.5
+          ],
+          "max_guidance_call_ms": 4.73638903349638,
+          "checks": {
+            "horizontal_position_m": true,
+            "vertical_position_m": true,
+            "horizontal_velocity_m_s": true,
+            "vertical_velocity_m_s": true,
+            "compute_time": true,
+            "tilt": true,
+            "body_rate": true,
+            "fuel_reserve": true,
+            "settled_nominal": true
+          },
+          "terminal_pass": true,
+          "pass": true
+        },
+        "pdg_attempts": 136,
+        "pdg_accepted": 136,
+        "common_tracking": {
+          "scored_duration_s": 28.87499999997374,
+          "body_axis": {
+            "rms_deg": 0.3791055046896172,
+            "max_deg": 1.6657987317418035,
+            "observed_s": 28.87499999997374
+          },
+          "thrust_direction": {
+            "rms_deg": 1.0283535829163175,
+            "max_deg": 6.323962419520042,
+            "observed_s": 28.734999999973866
+          },
+          "max_actual_gimbal_deg": 4.083783780994897,
+          "saturation": {
+            "angle": {
+              "seconds": 0.07999999999992724,
+              "fraction": 0.0027705627705627706
+            },
+            "rate": {
+              "seconds": 1.0978034709834152,
+              "fraction": 0.03801916782630004
+            },
+            "any": {
+              "seconds": 1.0978034709834152,
+              "fraction": 0.03801916782630004
+            }
+          }
+        },
+        "source_sha256": {
+          "landing_control.json": "e9b260e2a07cb0e0f595ff4201428c6c6bbeaac330971ed17d12c29bd45d19b3",
+          "flight_summary.json": "27d133f1cf8b156f185d35893b304b8f58f88959248d689361eeb13fb82fd549",
+          "pdg_events.json": "254f9071e1aab206a1229f7b999ca9741f99cb24e50d0de4ac1e2b23efaaf789"
+        }
+      },
+      "lqr": {
+        "outcome": "landed",
+        "miss_m": 0.8179434638637195,
+        "horizontal_speed_m_s": 0.8639949235128159,
+        "sink_speed_m_s": 1.1957527588185441,
+        "assessment": {
+          "errors": {
+            "horizontal_position_m": 0.8179434638637195,
+            "vertical_position_m": 0.032568363083255475,
+            "horizontal_velocity_m_s": 0.8639949235128159,
+            "vertical_velocity_m_s": 0.30424724118145585
+          },
+          "target_velocity_enu_m_s": [
+            0.0,
+            0.0,
+            -1.5
+          ],
+          "max_guidance_call_ms": 4.810133017599583,
+          "checks": {
+            "horizontal_position_m": true,
+            "vertical_position_m": true,
+            "horizontal_velocity_m_s": true,
+            "vertical_velocity_m_s": true,
+            "compute_time": true,
+            "tilt": true,
+            "body_rate": true,
+            "fuel_reserve": true,
+            "settled_nominal": true
+          },
+          "terminal_pass": true,
+          "pass": true
+        },
+        "pdg_attempts": 136,
+        "pdg_accepted": 136,
+        "common_tracking": {
+          "scored_duration_s": 28.87499999997374,
+          "body_axis": {
+            "rms_deg": 0.5157409144576985,
+            "max_deg": 2.9191594789199127,
+            "observed_s": 28.87499999997374
+          },
+          "thrust_direction": {
+            "rms_deg": 1.9571782042931192,
+            "max_deg": 9.399638130738044,
+            "observed_s": 28.734999999973866
+          },
+          "max_actual_gimbal_deg": 4.995156072412184,
+          "saturation": {
+            "angle": {
+              "seconds": 2.8999999999973625,
+              "fraction": 0.10043290043290043
+            },
+            "rate": {
+              "seconds": 6.563643130584957,
+              "fraction": 0.22731231621094117
+            },
+            "any": {
+              "seconds": 6.876240574498311,
+              "fraction": 0.2381382017144438
+            }
+          }
+        },
+        "source_sha256": {
+          "landing_control.json": "81c0ae3bbfdd0691fb02a95674a8b1998d09861a5318c99b104d7748cbc177d4",
+          "flight_summary.json": "d9dad63bc8584063b30aee45adfda0a424351d98cd5d44b2a108b167268d112a",
+          "pdg_events.json": "baddb456b5ee3a1a0e9b9e0f653ad1215975c58938c5754b739055b511c91ad7"
+        }
+      },
+      "mpc": {
+        "outcome": "landed",
+        "miss_m": 5.973240771243688,
+        "horizontal_speed_m_s": 1.7671807272931108,
+        "sink_speed_m_s": 2.4608437869935993,
+        "assessment": {
+          "errors": {
+            "horizontal_position_m": 5.973240771243688,
+            "vertical_position_m": 0.4300276418481597,
+            "horizontal_velocity_m_s": 1.7671807272931108,
+            "vertical_velocity_m_s": 0.9608437869935993
+          },
+          "target_velocity_enu_m_s": [
+            0.0,
+            0.0,
+            -1.5
+          ],
+          "max_guidance_call_ms": 4.798573441803455,
+          "checks": {
+            "horizontal_position_m": false,
+            "vertical_position_m": true,
+            "horizontal_velocity_m_s": false,
+            "vertical_velocity_m_s": false,
+            "compute_time": true,
+            "tilt": true,
+            "body_rate": true,
+            "fuel_reserve": true,
+            "settled_nominal": true
+          },
+          "terminal_pass": false,
+          "pass": false
+        },
+        "pdg_attempts": 136,
+        "pdg_accepted": 136,
+        "common_tracking": {
+          "scored_duration_s": 28.87499999997374,
+          "body_axis": {
+            "rms_deg": 1.3434654926616796,
+            "max_deg": 5.992499636387965,
+            "observed_s": 28.87499999997374
+          },
+          "thrust_direction": {
+            "rms_deg": 3.189778440284014,
+            "max_deg": 12.76533552793112,
+            "observed_s": 28.734999999973866
+          },
+          "max_actual_gimbal_deg": 4.9999998335257,
+          "saturation": {
+            "angle": {
+              "seconds": 0.01999999999998181,
+              "fraction": 0.0006926406926406926
+            },
+            "rate": {
+              "seconds": 0.0,
+              "fraction": 0.0
+            },
+            "any": {
+              "seconds": 0.01999999999998181,
+              "fraction": 0.0006926406926406926
+            }
+          }
+        },
+        "source_sha256": {
+          "landing_control.json": "e310551b629a3647448b19a83c87a1cc9f8f826ea277c3591cde32a91c6d3327",
+          "flight_summary.json": "3cf255621af2852abfedd2ab2586b74ed31864be3342a90aa772615c21d2c2e6",
+          "pdg_events.json": "ffc8845cd09b172370cefae459605337cb841d00371bddea0da30307d34f6572"
+        }
+      }
+    },
+    "mpc_timing": {
+      "pdg_tick": {
+        "attempts": 135,
+        "over_budget": 0,
+        "fallbacks": 0,
+        "cycles_over_20_ms": 0,
+        "qp": {
+          "median_ms": 0.2887379378080368,
+          "p95_ms": 0.3328979015350342,
+          "p99_ms": 0.35769524052739143,
+          "max_ms": 0.3751683980226517
+        },
+        "cycle": {
+          "median_ms": 7.275138981640339,
+          "p95_ms": 7.743820641189814,
+          "p99_ms": 7.919549830257893,
+          "max_ms": 7.973064668476582
+        }
+      },
+      "other_tick": {
+        "attempts": 1302,
+        "over_budget": 0,
+        "fallbacks": 0,
+        "cycles_over_20_ms": 1,
+        "qp": {
+          "median_ms": 0.2379738725721836,
+          "p95_ms": 0.3134177066385746,
+          "p99_ms": 0.3411626722663641,
+          "max_ms": 0.42306631803512573
+        },
+        "cycle": {
+          "median_ms": 3.114192746579647,
+          "p95_ms": 3.894788632169366,
+          "p99_ms": 4.1554096061736345,
+          "max_ms": 49.86249841749668
+        }
+      }
+    }
+  },
+  "plot_data_sha256": "b7a7c85781f11635f074a1228ddc9f4b5ee01eb3131884fdb08dcf0953556999"
+}

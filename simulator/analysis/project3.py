@@ -292,6 +292,11 @@ def run_flight(mission, flight_config, seed, output):
         for source in sorted({row["source"] for row in result.guidance_log})}
     (output / "guidance_log.json").write_text(json.dumps(result.guidance_log, indent=2, allow_nan=False))
     run["guidance_log"] = result.guidance_log
+    if sim.cfg.record_landing_control:
+        from .project3_provenance import write_json
+        from .project4 import control_record
+
+        write_json(output / "landing_control.json", control_record(result, seed))
     if sim.fm.pdg is not None:
         planner = sim.fm.pdg
         summary["pdg_attempts"] = len(planner.events)

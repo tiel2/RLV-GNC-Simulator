@@ -24,6 +24,7 @@ for the contact model until the vehicle settles or tips.
 """
 import math
 from collections import deque
+from time import perf_counter
 
 import numpy as np
 
@@ -35,6 +36,10 @@ from .dynamics import N_STATE, RigidBody
 from .flight import AERO, ASCENT, LANDING, MECO, TOUCHDOWN, FlightManager
 from .frames import quat_exp, quat_from_axes, quat_mul, quat_normalize, quat_to_dcm
 from .frames import quat_to_dcm as F_quat_to_dcm
+from .landing_control_model import moment_positive_gimbal, transverse_moment, transverse_tracking_error
+from .landing_lqr import LandingLQR
+from .landing_mpc import LandingMPC
+from .landing_reference import LandingReference
 from .missions import Mission
 from .navigation import Navigator
 from .params import P
@@ -62,6 +67,7 @@ class Config:
         self.navigation = True            # False: no sensors or filter at all (calibration flights)
         self.t_max = 900.0
         self.log_rate = 10.0
+        self.record_landing_control = False
         self.deck_heave = (0.0, 8.0)      # amplitude [m], period [s]
         self.notch = True                 # bending filter on the control rates
         self.drag_adapt = False           # guidance estimates the drag in flight
@@ -70,7 +76,13 @@ class Config:
         self.prop_offset_sep = 0.0        # propellant taken off the booster at separation [kg] (mass-closure check)
         self.rcs_gas_initial = "unlimited"  # numeric kg selects a finite tank; legacy None uses the ledger
         self.rcs_layout = RCS.DEFAULT_LAYOUT
-        self.guidance = "reference"      # terminal landing law: reference, zemzev or pdg
+        self.guidance = "reference"      # terminal landing law: reference, zemzev, pdg or frozen
+        self.landing_reference = None     # saved Project 4 reference file for frozen guidance
+        self.landing_controller = "baseline"
+        self.landing_lqr_profile = None
+        self.landing_mpc_profile = None
+        self.landing_gimbal_rate_deg_s = None
+        self.landing_transverse_inertia_scale = 1.0
         self.pdg_solver = "slsqp"
         self.pdg_time_budget_s = None
         self.pdg_faults = ()
@@ -137,6 +149,13 @@ class Simulation:
         self.aero = Aerodynamics(self.geom)
         self.aero.mult.update(disp.get("aero", {}))
         self.cluster = Cluster(self.geom)
+        self._nominal_tvc_rates = self.cluster.gimbal_rate, self.cluster_fsw.gimbal_rate
+        rate = self.cfg.landing_gimbal_rate_deg_s
+        scale = self.cfg.landing_transverse_inertia_scale
+        if rate is not None and not (math.isfinite(rate) and rate > 0):
+            raise ValueError("landing TVC rate limit must be positive and finite")
+        if not (math.isfinite(scale) and scale > 0):
+            raise ValueError("landing transverse inertia scale must be positive and finite")
         for i, f in enumerate(disp.get("engine_thrust", [])):
             self.cluster.perturb[i] = f
         for i, m in enumerate(disp.get("engine_misalign", [])):
@@ -150,6 +169,17 @@ class Simulation:
         self.body.fin_source = None         # set below: the allocator's servos
         self.body.eff.flex = self.cfg.flex
         self.ctl = AttitudeController()
+        if self.cfg.landing_controller not in ("baseline", "lqr", "mpc"):
+            raise ValueError("landing controller must be baseline, lqr or mpc")
+        if self.cfg.landing_lqr_profile is not None and self.cfg.landing_controller == "baseline":
+            raise ValueError("a landing LQR profile requires lqr or mpc")
+        if self.cfg.landing_mpc_profile is not None and self.cfg.landing_controller != "mpc":
+            raise ValueError("a landing MPC profile requires the mpc controller")
+        self.landing_lqr = (LandingLQR.load(self.cfg.landing_lqr_profile)
+                            if self.cfg.landing_controller in ("lqr", "mpc") else None)
+        self.landing_mpc = (LandingMPC.load(self.cfg.landing_mpc_profile)
+                            if self.cfg.landing_controller == "mpc" else None)
+        self._previous_landing_reference = None
         self.notch = BendingFilter(1.0 / P("simulation.rate_control"), 2.0)       # rates
         self.notch_att = BendingFilter(1.0 / P("simulation.rate_control"), 2.0)   # attitude error
         self.alloc = Allocator(self.cluster, self.rcs, self.aero_fsw, self.geom)
@@ -157,9 +187,13 @@ class Simulation:
         self.body.fin_source = self.alloc
         self.fm = FlightManager(self.mission, self.earth_fsw, self.atm_fsw, self.aero_fsw,
                                 self.cluster_fsw, self.mm_fsw, geom_fsw)
-        if self.cfg.guidance not in ("reference", "zemzev", "pdg"):
-            raise ValueError("guidance must be reference, zemzev or pdg")
+        if self.cfg.guidance not in ("reference", "zemzev", "pdg", "frozen"):
+            raise ValueError("guidance must be reference, zemzev, pdg or frozen")
+        if (self.cfg.guidance == "frozen") != (self.cfg.landing_reference is not None):
+            raise ValueError("frozen guidance and a landing reference file must be selected together")
         self.fm.guidance = self.cfg.guidance
+        if self.cfg.guidance == "frozen":
+            self.fm.landing_reference = LandingReference.load(self.cfg.landing_reference)
         if self.cfg.vertical_contact_mode not in ("legacy", "observe", "predict"):
             raise ValueError("unknown vertical contact mode")
         self.fm.vertical_contact_mode = self.cfg.vertical_contact_mode
@@ -196,6 +230,10 @@ class Simulation:
         self.dt = 1.0 / self.rate
         div = lambda r: int(round(self.rate / r))
         self.n_ctl = div(P("simulation.rate_control"))
+        for controller in (self.landing_lqr, self.landing_mpc):
+            if controller is not None and not math.isclose(
+                    self.n_ctl * self.dt, controller.model.sample_period_s, rel_tol=0.0, abs_tol=1e-12):
+                raise ValueError("landing controller sample period does not match the simulator control period")
         self.n_gui = div(P("simulation.rate_guidance"))
         self.n_gnss = div(self.gnss.rate)
         self.n_radar = div(self.radar.rate)
@@ -213,6 +251,8 @@ class Simulation:
         self.contact_row = None
         self.guidance_rows = {}
         self.guidance_log = []
+        self.landing_control_log = []
+        self.landing_entry_state = None
 
     # -- set-up -------------------------------------------------------------------
     def _initial_state(self):
@@ -497,6 +537,13 @@ class Simulation:
         xb_e = self.earth.eci_to_ecef(t) @ C[:, 0]
         return math.acos(max(-1.0, min(1.0, float(xb_e @ self.fm.up_t))))
 
+    def _set_landing_dynamics(self, active):
+        if self.cfg.landing_gimbal_rate_deg_s is not None:
+            rate = math.radians(self.cfg.landing_gimbal_rate_deg_s)
+            rates = (rate, rate) if active else self._nominal_tvc_rates
+            self.cluster.gimbal_rate, self.cluster_fsw.gimbal_rate = rates
+        self.body.eff.transverse_inertia_scale = self.cfg.landing_transverse_inertia_scale if active else 1.0
+
     # -- main loop -----------------------------------------------------------------
     def run(self):
         if self.nav is None:
@@ -518,8 +565,19 @@ class Simulation:
         self.att_err = np.zeros(3)
         self._xd_prev = 0.0
         aux = None
+        time_mpc_cycles = cfg.record_landing_control and self.landing_mpc is not None
+        timed_row = None
+        cycle_start = 0.0
         while t < cfg.t_max:
             if k % self.n_ctl == 0:
+                if time_mpc_cycles:
+                    now = perf_counter()
+                    if timed_row is not None:
+                        self._record_control_cycle_wall(timed_row, now - cycle_start)
+                        timed_row = None
+                    cycle_start = now
+                if self.landing_control_log:
+                    self._close_landing_control_interval(t)
                 _, aux_now = self.body.evaluate(t, x, True)
                 navs, m_est = self._nav_state(x)
                 navs["rcs_gas_remaining"] = self.body.gas_mass(x)
@@ -528,6 +586,9 @@ class Simulation:
                 if self.cfg.vertical_contact_mode != "legacy":
                     navs["center_engine_level"] = aux_now["levels"][0]  # chamber telemetry
                 cmd = self.fm.update(t, navs, navs["m"], k % self.n_gui == 0)
+                if self.fm.mode == LANDING:
+                    # Read the plant at the completed step before changing its limits.
+                    self._set_landing_dynamics(True)
                 if self.fm.mode == LANDING and self.cfg.guidance in ("zemzev", "pdg"):
                     dg = self.fm.diag
                     planned = dg.get("guidance_planned_accel")
@@ -623,9 +684,32 @@ class Simulation:
                 M_cmd, self.att_err = self.ctl.moment(navs["q"], w_ctl, cmd.q_cmd, I_est,
                                                       m_av, m_aero, est["thrust"] > 1.0,
                                                       e_filter)
+                controller = "baseline"
+                mpc = None
+                if self.landing_lqr is not None:
+                    if self.fm.mode == LANDING:
+                        if cmd.engines == "one" and est["thrust"] > 1.0:
+                            _, rate_error = transverse_tracking_error(
+                                navs["q"], w_ctl, cmd.q_cmd, self._previous_landing_reference, self.n_ctl * dt)
+                            controller, mpc = self._landing_transverse_control(
+                                M_cmd, rate_error, est["thrust"], xcg_e - self.cluster.x_g, m_aero)
+                        self._previous_landing_reference = cmd.q_cmd.copy()
+                    else:
+                        self._previous_landing_reference = None
                 flow = 1.0 if est["u_b"][0] < 0.0 else -1.0
                 self.alloc.allocate(M_cmd, est["thrust"], xcg_e, est["qbar"],
                                     est["mach"], self.body.eff.fins_deployed, flow)
+                if cfg.record_landing_control and self.fm.mode == LANDING:
+                    self._record_landing_control(t, x, aux_now, navs, cmd, w_ctl, M_cmd, I_est[1], controller)
+                    if time_mpc_cycles:
+                        timed_row = self.landing_control_log[-1]
+                        if mpc is not None:
+                            allocated = moment_positive_gimbal(self.cluster.gimbal_cmd[0])
+                            mpc["allocated_gimbal_pitch_yaw_rad"] = allocated.tolist()
+                            if controller == "mpc":
+                                mpc["allocation_error_rad"] = float(np.max(np.abs(
+                                    allocated - mpc["gimbal_command_pitch_yaw_rad"])))
+                            timed_row["mpc"] = mpc
                 if aux_now["rho"] > 1e-9:
                     self.wind.step(self.n_ctl * dt, aux_now["h"],
                                    math.sqrt(sum(c * c for c in aux_now["u_b"])))
@@ -635,6 +719,8 @@ class Simulation:
                 F, M, touching, _ = self._contact(t, x, 0.0)
                 if touching:
                     contact_t = t
+                    if self.landing_control_log:
+                        self._close_landing_control_interval(t)
                     events.append((t, "contact"))
                     # the touchdown state is scored at the instant of contact
                     if aux is not None:
@@ -647,6 +733,7 @@ class Simulation:
                     for i in range(14, 26):
                         x[i] = 0.0
                     self.fm._switch(t, TOUCHDOWN)
+                    self._set_landing_dynamics(False)
                     self.cluster.command("none", 0.0, t)
                     n_sub = 10
 
@@ -747,10 +834,96 @@ class Simulation:
             elif self.fm.mode not in (ASCENT, MECO) and aux["h"] < -10.0:
                 outcome = "crashed"
                 break
+        if timed_row is not None:
+            self._record_control_cycle_wall(timed_row, perf_counter() - cycle_start)
         if aux is not None:
             log.append(self._log_row(t, x, aux, cmd))
+        if self.landing_control_log:
+            self._close_landing_control_interval(t)
         self.x = x
         return Result(self, log, events, outcome, contact_t)
+
+    def _landing_transverse_control(self, moment, rate_error, thrust, arm, aero):
+        actual = self.cluster.engines[0].gimbal
+        aero_transverse = np.asarray(aero)[1:]
+        diagnostics = None
+        if self.landing_mpc is not None:
+            state = np.column_stack((self.att_err[1:], rate_error, moment_positive_gimbal(actual)))
+            previous = moment_positive_gimbal(self.cluster.gimbal_cmd[0])
+            command, diagnostics = self.landing_mpc.command(
+                state, previous, aero_transverse / (thrust * arm),
+                self.cluster_fsw.gimbal_max, self.cluster_fsw.gimbal_rate)
+            if command is not None:
+                # The MPC's physical gimbal command already accounts for the predicted aero moment.
+                moment[1:] = transverse_moment(command, thrust, arm)
+                return "mpc", diagnostics
+        command = self.landing_lqr.gimbal_command(self.att_err[1:], rate_error, actual)
+        moment[1:] = transverse_moment(command, thrust, arm) - aero_transverse
+        return "lqr", diagnostics
+
+    @staticmethod
+    def _record_control_cycle_wall(row, elapsed):
+        row["control_cycle_wall_s"] = elapsed
+        row["non_mpc_cycle_wall_s"] = max(0.0, elapsed - row.get("mpc", {}).get("wall_s", 0.0))
+
+    def _record_landing_control(self, t, x, aux, nav, cmd, w_feedback, moment, inertia_est, controller):
+        cluster = self.cluster
+        center = cluster.engines[0]
+        if self.landing_entry_state is None:
+            self.landing_entry_state = {
+                "mission_time_s": t, "truth_state": list(x), "estimated_position_eci_m": list(nav["r"]),
+                "estimated_velocity_eci_m_s": list(nav["v"]), "estimated_attitude_quat": list(nav["q"]),
+                "estimated_body_rate_rad_s": list(nav["w"]), "gimbal_actual_rad": list(center.gimbal),
+                "center_engine_level": aux["levels"][0],
+            }
+        target_axis = quat_to_dcm(cmd.q_cmd)[:, 0]
+        truth_rotation = np.asarray(aux["C"])
+        truth_axis = truth_rotation[:, 0]
+        engine_force = truth_rotation @ aux["engine_force_b"]
+        engine_force_norm = np.linalg.norm(engine_force)
+
+        def direction_error(axis):
+            return math.atan2(np.linalg.norm(np.cross(target_axis, axis)), target_axis @ axis)
+
+        request = self.alloc.last["center_gimbal_request_rad"]
+        command = list(cluster.gimbal_cmd[0])
+        self.landing_control_log.append({
+            "time_s": t, "landing_elapsed_s": t - self.fm.t_mode, "interval_end_s": None,
+            "active_controller": controller,
+            "attitude_command_quat": list(cmd.q_cmd), "attitude_estimate_quat": list(nav["q"]),
+            "attitude_truth_quat": list(x[6:10]), "body_rate_estimate_rad_s": list(nav["w"]),
+            "body_rate_feedback_rad_s": list(w_feedback), "body_rate_truth_rad_s": list(x[10:13]),
+            "moment_command_body_nm": list(moment),
+            "engines_commanded": cmd.engines, "throttle_commanded": cmd.throttle,
+            "center_engine_level": aux["levels"][0], "center_engine_throttle_command": center.cmd,
+            "main_propellant_kg": x[13],
+            "truth_transverse_inertia_kg_m2": aux["nominal_transverse_inertia"] * self.body.eff.transverse_inertia_scale,
+            "estimated_transverse_inertia_kg_m2": inertia_est,
+            "reference_axis_eci": target_axis.tolist(), "body_axis_eci": truth_axis.tolist(),
+            "engine_force_eci_n": engine_force.tolist(),
+            "body_axis_error_rad": direction_error(truth_axis),
+            "thrust_direction_error_rad": direction_error(engine_force / engine_force_norm)
+            if engine_force_norm > 0.0 else None,
+            "gimbal_request_rad": list(request), "gimbal_command_rad": command,
+            "gimbal_actual_rad": list(center.gimbal),
+            "gimbal_angle_limit_rad": cluster.gimbal_max, "gimbal_rate_limit_rad_s": cluster.gimbal_rate,
+            "onboard_gimbal_rate_limit_rad_s": self.cluster_fsw.gimbal_rate,
+            "gimbal_servo_tau_s": cluster.tau_gimbal,
+            "gimbal_angle_limited": [bool(raw != limited) for raw, limited in zip(request, command)],
+        })
+
+    def _close_landing_control_interval(self, end_s):
+        row = self.landing_control_log[-1]
+        if row["interval_end_s"] is not None:
+            return
+        duration = end_s - row["time_s"]
+        # A held command can start on the rate limit and then enter the exponential lag.
+        ramp_times = [Cluster.rate_limit_exit_time(command - actual, row["gimbal_servo_tau_s"],
+                                                   row["gimbal_rate_limit_rad_s"])
+                      for command, actual in zip(row["gimbal_command_rad"], row["gimbal_actual_rad"])]
+        row["interval_end_s"] = end_s
+        row["gimbal_rate_limited_s"] = [float(max(0.0, min(duration, ramp))) for ramp in ramp_times]
+        row["gimbal_rate_limited"] = [seconds > 0.0 for seconds in row["gimbal_rate_limited_s"]]
 
     def _nav_errors(self, t, x, aux, r_imu, v_imu):
         """Estimate minus truth of the IMU position, velocity and sensor-frame
@@ -851,6 +1024,8 @@ class Result:
         self.contact_row = sim.contact_row
         self.guidance_rows = sim.guidance_rows
         self.guidance_log = sim.guidance_log
+        self.landing_control_log = sim.landing_control_log
+        self.landing_entry_state = sim.landing_entry_state
         self.align_log = sim.align_log
         self.rcs_gas = sim.rcs_gas
         for k in self.SCALARS:

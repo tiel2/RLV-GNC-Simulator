@@ -86,10 +86,15 @@ class Cluster:
         self.set_time(t + dt)
 
     @staticmethod
+    def rate_limit_exit_time(error, tau, rate):
+        """Time until the servo leaves its linear ramp, positive when rate limited."""
+        return (abs(error) - tau * rate) / rate
+
+    @staticmethod
     def lag(g0, c, s, tau, rate):
         """Exact solution at time s of g' = clip((c - g)/tau, -rate, rate)."""
         d = c - g0
-        s1 = (abs(d) - tau * rate) / rate
+        s1 = Cluster.rate_limit_exit_time(d, tau, rate)
         if s1 > 0.0:
             if s <= s1:
                 return g0 + math.copysign(rate * s, d)

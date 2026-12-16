@@ -240,6 +240,7 @@ class FlightManager:
         self.deployed_pads = np.asarray(Legs(geom).pads_body())
         self.vertical_contact_mode = "legacy"
         self.vertical_contact_active = False
+        self.landing_reference = None
         self.fins_deployed = False
         self.legs_deployed = False
         self.stacked = True
@@ -448,6 +449,9 @@ class FlightManager:
             cmd.q_cmd = self._entry_attitude(t, r, v, v_air, m_est, y_body, guidance_due)
         elif mode == AERO:
             cmd.q_cmd = self._aero_attitude(t, r, v, v_air, m_est, h, up, y_body, guidance_due)
+        elif mode == LANDING and self.landing_reference is not None:
+            axis, cmd.throttle, cmd.engines = self.landing_reference.sample(t - self.t_mode)
+            cmd.q_cmd = self._q_axis(axis, y_body)
         elif mode == LANDING:
             cmd.engines = "one"
             cmd.q_cmd, cmd.throttle = self._landing(t, r, v, m_est, y_body, guidance_due)

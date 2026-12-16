@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "mission": "saocom1a",
+  "seed": 0,
+  "controller": "baseline",
+  "reference": "project4/saocom1a_pdg_seed0.json",
+  "simulator_config": {
+    "align": true,
+    "flex": true,
+    "navigation": true,
+    "notch": true,
+    "perfect_nav": false,
+    "radar": true,
+    "rcs_gas_initial": "unlimited",
+    "rcs_layout": "legacy20",
+    "slosh": true,
+    "t_max": 900.0
+  },
+  "cases": {
+    "nominal": {},
+    "tvc_rate_limit": {
+      "landing_gimbal_rate_deg_s": 7.5
+    },
+    "inertia_mismatch": {
+      "landing_transverse_inertia_scale": 1.2
+    }
+  }
+}

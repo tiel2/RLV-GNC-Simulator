@@ -1,0 +1,138 @@
+% Compile from reports/project4. The figures and table are under results/.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hmargin=19mm,vmargin=15mm,includeheadfoot,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs}
+\usepackage{caption,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Seongjae Kim}}
+\graphicspath{{results/figures/}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\degunit}{^{\circ}}
+\newcommand{\pageheading}[1]{\vspace*{1mm}{\LARGE\bfseries #1}\par\vspace{4mm}}
+\newcommand{\subheading}[1]{\par\medskip{\large\bfseries #1}\par\smallskip}
+\newcommand{\reportfigure}[3]{%
+  \par\medskip\begingroup\centering
+  \includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1}\par
+  \captionof{figure}{#3}\endgroup\par\smallskip}
+\captionsetup{font=small,labelfont=bf,margin=2mm,skip=4pt,hypcap=false}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 0.5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small M2795.007800 \enspace Project 4}
+\fancyhead[R]{\small Guidance, Navigation, and Control System for Reusable Launch Vehicles}
+\fancyfoot[R]{\small \thepage}
+\raggedbottom
+\input{results/metrics_table.tex}
+
+\begin{document}
+{\LARGE\bfseries Reusable Launch Vehicle Landing Control}\par
+{\large Attitude and thrust-direction tracking with LQR and MPC}\par
+{\normalsize Seongjae Kim}\par
+\vspace{2mm}
+
+With a fixed powered-descent guidance (PDG) reference, the discrete LQR achieved the lowest nominal body-axis RMS error (\(0.349\degunit\)). Linear MPC achieved the lowest body-axis RMS at the reduced thrust-vector control (TVC) rate (\(0.338\degunit\)) and avoided physical gimbal clipping in all three trials. With online replanning, LQR passed the Project 3 touchdown assessment and MPC exceeded three terminal limits. These outcomes motivate scoring both attitude tracking and the delivered thrust vector.
+
+\subheading{Guidance and control architecture}
+Project 3 supplies a commanded longitudinal direction, throttle and engine selection. The flight manager builds the commanded quaternion from that direction and the roll reference derived from the onboard attitude estimate. In the frozen-reference campaign it reads the commands from a recorded PDG profile. In the online campaign the PDG planner updates the commands from estimated navigation. The 50 Hz controller receives the Project 2 navigation solution. The existing cascaded proportional attitude and rate loops form the baseline. They also continue to control roll and to operate outside powered landing for every design.
+
+The 6-DOF dynamics, aerodynamic compensation, bending filters, and TVC--grid-fin--RCS allocator carry over from the earlier projects. Project 4 adds the transverse control laws, frozen-reference input and synchronized logging. The new laws use simulated physical gimbal position as an ideal position measurement. Commands pass through the existing allocator using onboard thrust and centre-of-mass estimates, and the 6-DOF plant applies the servo and its hard limits.
+
+\subheading{Transverse-axis model and feedback laws}
+For each transverse axis \(x=[e_\theta,e_\omega,\delta]^\mathsf{T}\) contains the small-angle error, angular-rate error and actual gimbal angle in moment-positive coordinates. Errors use the estimated state minus the commanded state, and a backward quaternion difference provides the reference rate. For held input \(u\),
+\[
+ \dot e_\theta=e_\omega,\qquad
+ \dot e_\omega=(TL/I_\perp)\delta,\qquad
+ \dot\delta=(u-\delta)/\tau .
+\]
+The physical pair \((g_y,g_z)\) maps to \((\delta_{\mathrm{pitch}},\delta_{\mathrm{yaw}})=(g_z,-g_y)\). The model uses the nominal midburn values \(T=766.785~\mathrm{kN}\), \(L=14.207~\mathrm{m}\), \(I_\perp=6.278\times10^6~\mathrm{kg\,m^2}\), and \(\tau=0.050~\mathrm{s}\), discretized by zero-order hold at \(T_s=0.020~\mathrm{s}\). A differential \( \pm 0.1\degunit \) command check matched the one-tick gimbal response (\(0.03297\degunit\)). The 6-DOF angular-rate response was approximately 9.6\% larger.
+
+\textbf{LQR.} A discrete Riccati solution gives \(u=-Kx\). The gain is \(K=[2.4380,\,2.1717,\,0.2553]\) for \(Q=\operatorname{diag}(1,0.20,0.04)\) and \(R=0.15\). This is a low-cost way to include servo state and penalize gimbal demand. The moment conversion subtracts the estimated aerodynamic torque before allocation.
+
+\textbf{MPC.} The two-axis QP predicts 12 ticks (\(0.24~\mathrm{s}\)) with constant estimated aerodynamic torque and reference rate. It uses the same \(Q,R\), a \(0.15\) move penalty on \((u_k-u_{k-1})^2\), and a Riccati terminal cost. Each prediction enforces \(|u_k|,|\delta_{k+1}|\le5\degunit\) and \(|u_k-\delta_k|\le\tau\dot\delta_{\max}\), bounding the largest servo rate within each hold. This makes actuator feasibility explicit. The allocator receives the first accepted command. Clarabel has a 5 ms budget including solution checks, and LQR takes over on the same tick when the QP command is rejected.
+
+\newpage
+\pageheading{Nominal tracking}
+Each controller flew the nominal SAOCOM-1A return in 6-DOF with seed 0. The same saved 50 Hz PDG direction, throttle and engine schedule supplied all nine fixed-reference runs across the three conditions. The runs had identical truth and estimated states at landing entry. The single centre engine was commanded at \(t=0\) and scheduled to cut off at \(29.18~\mathrm{s}\). The earliest contact across the runs sets the common evaluation interval to \(0\)--\(28.995~\mathrm{s}\). The trajectories shown in the five figures use this landing clock.
+
+For each control interval let \(e_i\) be the angle between the reference axis and the true body axis, or between the reference axis and the realized engine-force vector. RMS is \(\sqrt{\sum_i e_i^2w_i/\sum_iw_i}\) with \(w_i\) the interval duration inside the common window. The thrust-direction calculation uses intervals with nonzero engine force. Table~\ref{tab:metrics} gives the largest commanded and realized gimbal magnitudes on either axis.
+
+\reportfigure{01_reference_tracking}{52mm}{Nominal commanded and actual body \(+X\) axes projected onto east--up and north--up planes at the landing site. The angles are signed lean from local up. The final segment highlights the transition to upright and the subsequent reference changes.}
+
+\reportfigure{02_nominal_errors}{50mm}{Nominal angular errors of the body axis and the realized thrust vector over the common window. Gimbaling changes the thrust direction relative to the body axis, so the two traces measure different parts of the control response.}
+
+LQR reduced the nominal body-axis RMS from \(0.378\degunit\) to \(0.349\degunit\) (\(7.9\%\)) while increasing the peak from \(1.666\degunit\) to \(2.026\degunit\). The reduction came in part from the faster response during the upright transition. Between 24 and 25 s, the baseline and LQR body-axis RMS values were \(0.747\degunit\) and \(0.315\degunit\). Between 27 and 28 s, they were \(1.040\degunit\) and \(1.256\degunit\), and MPC was \(1.547\degunit\). The baseline delivered the smallest nominal thrust-direction RMS (\(1.027\degunit\)), followed by LQR (\(1.246\degunit\)) and MPC (\(1.337\degunit\)).
+
+\newpage
+\pageheading{Actuator response and rate limit}
+The nominal per-axis gimbal position limit was \(5\degunit\) and the rate limit was \(15\degunit/\mathrm{s}\). The actuator-limited case halved the gimbal rate limit to \(7.5\degunit/\mathrm{s}\). The reference, controller weights and angle limit stayed fixed. MPC received the configured rate in its constraint bounds.
+
+\reportfigure{03_gimbal_response}{57mm}{Pitch gimbal request before angle clipping, held command after allocation, and simulated actual position in the nominal case. The two thin horizontal lines mark \(\pm5\degunit\). Triangles mark off-scale request samples outside \(\pm10\degunit\).}
+
+A limited interval can contain only part of a 20 ms tick. The angle fraction measures the time an allocator request is clipped on either axis. The rate fraction measures the actual time the servo stays at its rate limit on either axis. The union counts overlapping time once. LQR requested faster corrections, and its nominal gimbal rate saturated for 21.74\% of the scored window compared with 3.79\% for the baseline. Raising the LQR angle weight from 1 to 5 during nominal tuning reduced body-axis RMS to \(0.307\degunit\), with 28.78\% rate-limited time and \(1.721\degunit\) thrust-direction RMS.
+
+\reportfigure{04_rate_limited}{55mm}{Body-axis error under the \(7.5\degunit/\mathrm{s}\) TVC rate limit near the end of the burn. The bars compare the fraction of the full scoring window spent at the physical rate limit.}
+
+At \(7.5\degunit/\mathrm{s}\), LQR body-axis RMS increased to \(0.415\degunit\) while the baseline changed by about \(0.003\degunit\). MPC achieved \(0.338\degunit\) RMS and \(1.278\degunit\) peak body-axis error. Its input bounds anticipate the servo motion and prevent physical clipping. In the last seconds this kept the realized response closer to the frozen reference as the rate-limited baseline and LQR developed larger errors. MPC's zero measured clipping reflects enforcement of the prediction constraints and still allows those constraints to be active.
+
+All three rate-limited runs settled. The baseline, LQR and MPC sink speeds were \(1.375\), \(0.148\), and \(0.429~\mathrm{m/s}\). LQR and MPC fell below the Project 3 minimum of \(1.0~\mathrm{m/s}\).
+
+\newpage
+\pageheading{Inertia sensitivity and comparison}
+The uncertainty test increased the plant's landing-phase transverse inertia and its rate of change with propellant consumption by 20\%. The onboard inertia, LQR and MPC models, and gimbal limits retained their nominal settings. The higher inertia reduces angular acceleration for a given control torque.
+
+\reportfigure{05_inertia_mismatch}{66mm}{Body-axis error under \(+20\%\) true transverse inertia near the end of the burn. The bars show body-axis RMS over the common window for the nominal and inertia-error runs.}
+
+In the inertia case LQR had the lowest absolute body-axis RMS (\(0.370\degunit\)). The change relative to each controller's nominal score was \(+0.009\degunit\) for the baseline, \(+0.021\degunit\) for LQR and \(+0.015\degunit\) for MPC. Thus the baseline had the smallest RMS change under the tested perturbation. MPC maintained zero realized clipping, and the baseline again had the lowest thrust-direction RMS. Each controller was evaluated once per fixed-reference condition with the same seed. The uncertainty results quantify sensitivity to the prescribed inertia change for this run.
+
+\begin{center}
+\captionof{table}{Fixed-reference comparison. Timing covers all MPC solves in each flight. All nine flights settled after contact.}\label{tab:metrics}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Angular measures (deg)} & \multicolumn{2}{c}{Limited time (\%)} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Case & Control & \shortstack{Body\\RMS / max} & \shortstack{Thrust\\RMS} &
+ \shortstack{Peak gimbal\\cmd / actual} & \shortstack{Angle /\\rate} & Any & \shortstack{QP p95 (ms)\\ / fallbacks} \\
+\midrule
+\metricsrows
+\bottomrule
+\end{tabular}
+\end{center}
+
+Across \(4{,}338\) fixed-reference QPs, the largest measured QP time was \(1.293~\mathrm{ms}\). Every QP finished within the 5 ms budget and every command passed the application checks. The overall 20 ms cycle was exceeded once in each MPC run. These timings measure host execution of both the controller and the rest of the simulated cycle.
+
+\newpage
+\pageheading{Online guidance and reproducibility}
+\subheading{Touchdown with online PDG}
+The same three controllers also flew with the original PDG planner replanning from Project 2 navigation. The first baseline run touched down at \(1.194~\mathrm{m}\) horizontal miss, \(0.413~\mathrm{m/s}\) horizontal speed and \(1.378~\mathrm{m/s}\) sink speed. It passed the terminal state check and missed the overall Project 3 assessment because one PDG call exceeded 20 ms. The same-seed baseline repeat passed with \(1.169~\mathrm{m}\), \(0.447~\mathrm{m/s}\), and \(1.416~\mathrm{m/s}\).
+
+LQR passed with \(0.818~\mathrm{m}\), \(0.864~\mathrm{m/s}\), and \(1.196~\mathrm{m/s}\). MPC settled after contact, with \(5.973~\mathrm{m}\), \(1.767~\mathrm{m/s}\), and \(2.461~\mathrm{m/s}\), outside the Project 3 bounds of 5 m horizontal miss, \(1~\mathrm{m/s}\) horizontal speed, and \(1\)--\(2~\mathrm{m/s}\) sink speed. All 136 PDG replans were accepted for each new controller, and MPC applied all 1,437 QP commands. On the 135 ticks that ran both PDG and MPC, QP p95 was 0.333 ms and full-cycle p95 was 7.744 ms. The only cycle above 20 ms measured 49.862 ms on a tick without PDG replanning.
+
+Over the common \(0\)--\(28.875~\mathrm{s}\) interval, the baseline repeat, LQR and MPC delivered thrust-direction RMS errors of \(1.028\degunit\), \(1.957\degunit\), and \(3.190\degunit\), respectively. At the end of the descent, online PDG commands reflect each controller's preceding translation and navigation estimates. The MPC prediction penalizes angular tracking and gimbal motion over 0.24 s, with no terminal position or velocity term. Late reference changes and larger thrust-direction error can leave too little time to arrest residual velocity even when the QP remains feasible.
+
+\subheading{Controller trade-offs}
+The baseline's cascade is simple, and its nominal thrust-vector tracking was the strongest. LQR gave the best nominal body-axis RMS with a fixed feedback gain, at the cost of more clipping. MPC anticipates actuator limits and tracked best when the gimbal rate was reduced. Its short angular prediction leaves translation to guidance. LQR passed the tested online configuration. The test matrix covers one mission and seed, one inertia perturbation and one actuator change.
+
+\subheading{Reproduce from the repository}
+The reference and controller profiles are under \code{simulator/data/project4/}. The case settings are in \code{simulator/data/project4_cases.json}. Use Python 3.12 and \code{simulator/requirements.txt}. From the repository root, rerun nine fixed flights and four online flights and generate their figures and table with
+{\small
+\begin{verbatim}
+bash reports/project4/reproduce.sh simulator/build/project4_reproduction
+\end{verbatim}
+}
+To recreate the submitted figures and table from the saved samples and metrics, run
+{\small
+\begin{verbatim}
+simulator/.venv/bin/python reports/project4/generate_report_assets.py
+cd reports/project4
+tectonic Project4_Control_Engineering_Report.tex
+\end{verbatim}
+}
+\code{results/evidence.json} records full-precision metrics and source hashes. \code{results/comparison.csv} has one row per fixed flight. Host load can affect solver times and near-budget PDG acceptance.
+\end{document}

@@ -59,6 +59,7 @@ class Effectors:
         self.fins = [0.0, 0.0, 0.0, 0.0]
         self.slosh = False
         self.flex = False
+        self.transverse_inertia_scale = 1.0
         self.contact_force = (0.0, 0.0, 0.0)      # landing-leg reaction, body axes
         self.contact_moment = (0.0, 0.0, 0.0)
 
@@ -143,6 +144,7 @@ class RigidBody:
         row = self.mm.lookup(m_p, eff.stacked, eff.slosh, m_gas)
         m_tot = self.mass(m_p, m_gas)
         xcg, I_r, I_p = row[2], row[3], row[4]
+        I_p *= eff.transverse_inertia_scale
 
         # -- bending: structural rotation at the gimbal plane -----------------------
         if eff.flex:
@@ -247,6 +249,7 @@ class RigidBody:
 
         # -- rotation --------------------------------------------------------------------
         Ir_dot, Ip_dot = self.mm.inertia_rate(m_p, eff.stacked, mdot, eff.slosh, m_gas, inventory_flow)
+        Ip_dot *= eff.transverse_inertia_scale
         if mdot > 0.0:
             # jet damping: mdot r_e^2 about the pitch/yaw axes, the nozzle
             # radii about the roll axis
@@ -422,7 +425,8 @@ class RigidBody:
             gyro = [g0_[0] - 0.5 * (ty * tdz - tz * tdy), g0_[1] + tdy, g0_[2] + tdz]
         aux = {"t": t, "h": h, "lat": lat, "lon": lon, "rho": rho, "p": p_amb,
                "a": a_snd, "mach": mach, "qbar": qbar, "alpha": alpha,
-               "thrust": T, "m": m_tot, "xcg": xcg, "I": (I_r, I_p, I_p),
+               "thrust": T, "engine_force_b": Fe, "m": m_tot, "xcg": xcg, "I": (I_r, I_p, I_p),
+               "nominal_transverse_inertia": row[4],
                "levels": [e.level * firing_fraction for e in self.cluster.engines],
                "rcs_gas_remaining": None if self.unlimited_rcs else m_gas,
                "rcs_mdot": gas_flow, "rcs_inventory_mdot": inventory_flow,
